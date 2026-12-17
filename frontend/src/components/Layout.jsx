@@ -12,7 +12,6 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
-  Scale,
   Settings,
   ShieldAlert,
   ShieldCheck,
@@ -20,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { BrandMark } from './BrandLogo'
 import { Tooltip } from './ui'
 
 const NAV_GROUPS = [
@@ -100,13 +100,11 @@ export function Layout() {
             onClick={() => setMobileOpen(false)}
             className="flex min-w-0 items-center gap-2.5"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400/30">
-              <Scale className="h-4 w-4" />
-            </div>
+            <BrandMark size="sm" className="ring-1 ring-indigo-500/30 rounded-lg" />
             {!compact && (
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold tracking-tight text-white">
-                  LexGuard AI
+                  Legal Assistance AI
                 </p>
                 <p className="truncate text-[11px] font-medium text-slate-400">
                   Legal RAG Platform

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, Lock, Scale, ShieldCheck, UserPlus } from 'lucide-react'
+import { Check, Lock, ShieldCheck, UserPlus } from 'lucide-react'
+import { BrandMark } from '../components/BrandLogo'
 import { StatusBanner } from '../components/StatusBanner'
 import { Button, Input, PasswordInput } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
@@ -57,10 +58,8 @@ export function RegisterPage() {
       {/* Left dark navy panel */}
       <aside className="hidden flex-col justify-between bg-[#0b1120] p-10 text-slate-100 lg:col-span-5 lg:flex">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <Scale className="h-4.5 w-4.5" />
-          </div>
-          <span className="text-base font-bold tracking-tight text-white">LexGuard AI</span>
+          <BrandMark size="md" />
+          <span className="text-base font-bold tracking-tight text-white">Legal Assistance AI</span>
         </Link>
 
         <div className="max-w-md space-y-5">
@@ -87,10 +86,8 @@ export function RegisterPage() {
       <div className="flex flex-col justify-center px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
         <div className="mx-auto w-full max-w-md">
           <Link to="/" className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0b1120] text-white">
-              <Scale className="h-4.5 w-4.5 text-indigo-400" />
-            </div>
-            <span className="text-lg font-bold text-slate-900">LexGuard AI</span>
+            <BrandMark size="md" />
+            <span className="text-lg font-bold text-slate-900">Legal Assistance AI</span>
           </Link>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">

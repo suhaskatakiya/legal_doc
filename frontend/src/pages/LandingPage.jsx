@@ -10,11 +10,11 @@ import {
   Layers,
   Lock,
   MessageSquareText,
-  Scale,
   ShieldAlert,
   ShieldCheck,
   UploadCloud,
 } from 'lucide-react'
+import { BrandMark } from '../components/BrandLogo'
 import { LegalDisclaimer } from '../components/StatusBanner'
 import { useAuth } from '../hooks/useAuth'
 
@@ -100,11 +100,11 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0b1120] text-white shadow-xs">
-              <Scale className="h-4.5 w-4.5 text-indigo-400" />
-            </div>
+            <BrandMark size="md" />
             <div>
-              <span className="text-base font-bold tracking-tight text-slate-900">LexGuard AI</span>
+              <span className="text-base font-bold tracking-tight text-slate-900">
+                Legal Assistance AI
+              </span>
               <span className="ml-2 hidden rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
                 RAG Platform
               </span>
@@ -381,8 +381,8 @@ export function LandingPage() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
-            <Scale className="h-4 w-4 text-indigo-600" />
-            <span>LexGuard AI — Legal Document Analyzer</span>
+            <BrandMark size="xs" />
+            <span>Legal Assistance AI — Legal Document Analyzer</span>
           </div>
           <p className="text-center">
             Informational screening tool only. Not a substitute for licensed legal counsel.

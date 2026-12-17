@@ -11,11 +11,11 @@ import {
   Loader2,
   MessageSquarePlus,
   PanelLeft,
-  Scale,
   Send,
   Sparkles,
   Trash2,
 } from 'lucide-react'
+import { BrandMark } from '../components/BrandLogo'
 import { LegalDisclaimer, StatusBanner } from '../components/StatusBanner'
 import {
   Badge,
@@ -384,9 +384,7 @@ export function ChatPage() {
         <Card className="flex h-[680px] flex-col overflow-hidden lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-5 py-3.5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0b1120] text-indigo-400">
-                <Scale className="h-3.5 w-3.5" />
-              </div>
+              <BrandMark size="sm" />
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold text-slate-900">
                   {activeConv?.title || 'New Legal Chat'}
@@ -450,8 +448,8 @@ export function ChatPage() {
                       >
                         {!isUser && (
                           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600">
-                            <Scale className="h-3 w-3" />
-                            <span>LexGuard Assistant</span>
+                            <BrandMark size="xs" />
+                            <span>Legal Assistance AI</span>
                           </div>
                         )}
 

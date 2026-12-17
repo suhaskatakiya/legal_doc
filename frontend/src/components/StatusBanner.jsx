@@ -54,7 +54,7 @@ export function StatusBanner({ type = 'info', message, onDismiss, className = ''
 export function LegalDisclaimer({ text }) {
   const defaultText =
     text ||
-    'LexGuard AI performs informational document screening with verifiable source excerpts only. Outputs do not constitute legal advice or replace review by a qualified attorney.'
+    'Legal Assistance AI performs informational document screening with verifiable source excerpts only. Outputs do not constitute legal advice or replace review by a qualified attorney.'
   return (
     <div className="flex items-start gap-3 rounded-xl border border-slate-200/90 bg-slate-100/75 px-4 py-3 text-xs text-slate-600">
       <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-700">
