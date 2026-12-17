@@ -316,7 +316,11 @@ class LegalChunker:
                 if buffer and has_body_in_buffer and (
                     projected > self.chunk_size or buffer[-1].section_heading != para.section_heading
                 ):
+                    is_section_change = buffer[-1].section_heading != para.section_heading
                     pending_overlap_text = flush_buffer()
+                    # Avoid bleeding the previous legal section's text into a brand-new section
+                    if is_section_change:
+                        pending_overlap_text = ""
 
             # Check if single paragraph exceeds chunk_size
             if para_len > self.chunk_size:

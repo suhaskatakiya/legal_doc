@@ -10,19 +10,30 @@ python-multipart>=0.0.20
 pymupdf>=1.25.0
 python-docx>=1.1.2
 
-# Database (Phase 16 - PostgreSQL driver added when migrating from local storage)
+# Database & Migrations (Phase 16)
 SQLAlchemy>=2.0.36
+psycopg[binary]>=3.2.0
+alembic>=1.14.0
 
-# Testing
+# Authentication (Phase 18 Auth Slice)
+pyjwt>=2.10.0
+bcrypt>=4.2.0
+
+# Embeddings, Vector Store, Retrieval & Reranking (Phases 5-8)
+sentence-transformers>=3.3.0
+qdrant-client>=1.12.0
+rank-bm25>=0.2.2
+
+# LLM Generation (Phase 9)
+google-genai>=1.0.0
+
+# PDF Report Generation (Phase 15)
+reportlab>=4.2.5
+
+# Testing & Security Scanning
 pytest>=8.3.0
 httpx>=0.28.0
+pip-audit>=2.7.0
 
-# Upcoming RAG & AI Dependencies (Phases 5-15)
-# sentence-transformers>=3.3.0
-# qdrant-client>=1.12.0
-# rank-bm25>=0.2.2
-# google-genai>=1.0.0
-# reportlab>=4.2.5
-# psycopg[binary]>=3.2.0
-# pyjwt>=2.10.0
-# slowapi>=0.1.9
+# Rate Limiting & Security Hardening (Phase 20)
+slowapi>=0.1.9
