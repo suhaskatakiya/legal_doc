@@ -2,13 +2,27 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { KeyRound, LogOut, Save, ShieldCheck, User } from 'lucide-react'
 import { LegalDisclaimer, StatusBanner } from '../components/StatusBanner'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Input,
+  PageHeader,
+  PasswordInput,
+  Tabs,
+} from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
+import { useToast } from '../hooks/useToast'
 import { authApi, extractErrorMessage, systemApi } from '../services/api'
 
 export function SettingsPage() {
   const { user, updateProfile, logout } = useAuth()
+  const toast = useToast()
   const navigate = useNavigate()
 
+  const [activeTab, setActiveTab] = useState('account')
   const [fullName, setFullName] = useState(user?.full_name || '')
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileError, setProfileError] = useState('')
@@ -34,7 +48,9 @@ export function SettingsPage() {
     setSavingProfile(true)
     try {
       await updateProfile({ fullName: fullName.trim() })
-      setProfileSuccess('Profile updated successfully.')
+      const msg = 'Profile updated successfully.'
+      setProfileSuccess(msg)
+      toast.success(msg)
     } catch (err) {
       setProfileError(extractErrorMessage(err, 'Failed to update profile.'))
     } finally {
@@ -56,7 +72,9 @@ export function SettingsPage() {
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
-      setPassSuccess('Password rotated successfully.')
+      const msg = 'Password rotated successfully.'
+      setPassSuccess(msg)
+      toast.success(msg)
     } catch (err) {
       setPassError(extractErrorMessage(err, 'Failed to change password.'))
     } finally {
@@ -66,181 +84,192 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Settings & Profile</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Manage your account profile, rotate your password, and inspect backend service health.
-        </p>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Profile section */}
-        <form
-          onSubmit={handleSaveProfile}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-        >
-          <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-semibold text-slate-900">User Profile</h2>
-          </div>
-
-          <StatusBanner
-            type="error"
-            message={profileError}
-            onDismiss={() => setProfileError('')}
+      <PageHeader
+        title="Settings & Profile"
+        description="Manage your account profile, rotate your password, and inspect backend service health."
+        actions={
+          <Tabs
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            tabs={[
+              { id: 'account', label: 'Account & Security', icon: User },
+              { id: 'session', label: 'Backend & Session', icon: ShieldCheck },
+            ]}
           />
-          <StatusBanner
-            type="success"
-            message={profileSuccess}
-            onDismiss={() => setProfileSuccess('')}
-          />
+        }
+      />
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">Email</label>
-            <input
-              type="text"
-              disabled
-              value={user?.email || ''}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-600"
+      {activeTab === 'account' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Profile card */}
+          <Card>
+            <CardHeader
+              title="User Profile"
+              subtitle="Workspace account identity and display details"
             />
-          </div>
+            <CardContent>
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <StatusBanner
+                  type="error"
+                  message={profileError}
+                  onDismiss={() => setProfileError('')}
+                />
+                <StatusBanner
+                  type="success"
+                  message={profileSuccess}
+                  onDismiss={() => setProfileSuccess('')}
+                />
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">User ID</label>
-            <input
-              type="text"
-              disabled
-              value={user?.user_id || ''}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-xs text-slate-600"
+                <Input
+                  id="profile-email"
+                  label="Email"
+                  type="text"
+                  disabled
+                  value={user?.email || ''}
+                />
+
+                <Input
+                  id="profile-id"
+                  label="User ID"
+                  type="text"
+                  disabled
+                  value={user?.user_id || ''}
+                  inputClassName="font-mono text-xs"
+                />
+
+                <Input
+                  id="profile-name"
+                  label="Full Name"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  loading={savingProfile}
+                  icon={Save}
+                >
+                  {savingProfile ? 'Saving…' : 'Save Profile'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Password rotation card */}
+          <Card>
+            <CardHeader
+              title="Change Password"
+              subtitle="Rotate your credentials with bcrypt password hashing"
             />
+            <CardContent>
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <StatusBanner
+                  type="error"
+                  message={passError}
+                  onDismiss={() => setPassError('')}
+                />
+                <StatusBanner
+                  type="success"
+                  message={passSuccess}
+                  onDismiss={() => setPassSuccess('')}
+                />
+
+                <PasswordInput
+                  id="settings-current-pass"
+                  label="Current Password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+
+                <PasswordInput
+                  id="settings-new-pass"
+                  label="New Password"
+                  required
+                  minLength={8}
+                  maxLength={72}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="At least 8 chars, letters & digits"
+                />
+
+                <PasswordInput
+                  id="settings-confirm-pass"
+                  label="Confirm New Password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+
+                <Button
+                  type="submit"
+                  variant="dark"
+                  size="sm"
+                  loading={changingPass}
+                  icon={KeyRound}
+                >
+                  {changingPass ? 'Updating…' : 'Update Password'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Session & Backend Diagnostics — visible across tabs so Sign Out & status remain accessible */}
+      <Card>
+        <CardHeader
+          title="Session & Backend Configuration"
+          subtitle="Token lifecycle, environment isolation, and live API health"
+          action={
+            health && (
+              <Badge tone="emerald" dot>
+                API {health.status}
+              </Badge>
+            )
+          }
+        />
+        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl space-y-2 text-xs text-slate-600">
+            <p className="leading-relaxed">
+              JWT access tokens are stored in browser <code>sessionStorage</code> (cleared on tab
+              close or sign out) and transmitted via <code>Authorization: Bearer</code> headers.
+              Gemini API keys remain strictly on the backend.
+            </p>
+            {health && (
+              <div className="flex flex-wrap gap-3 pt-1 text-slate-700">
+                <span>
+                  Vector Store: <strong>{health.qdrant_mode}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  Model: <code className="font-mono">{health.gemini_model}</code>
+                </span>
+                <span>•</span>
+                <span>
+                  Gemini Key:{' '}
+                  <strong>{health.gemini_configured ? 'Configured' : 'Missing'}</strong>
+                </span>
+              </div>
+            )}
           </div>
 
-          <div>
-            <label htmlFor="profile-name" className="block text-xs font-semibold text-slate-700">
-              Full Name
-            </label>
-            <input
-              id="profile-name"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-          >
-            <Save className="h-3.5 w-3.5" />
-            <span>{savingProfile ? 'Saving…' : 'Save Profile'}</span>
-          </button>
-        </form>
-
-        {/* Password rotation */}
-        <form
-          onSubmit={handleChangePassword}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-        >
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-semibold text-slate-900">Change Password</h2>
-          </div>
-
-          <StatusBanner type="error" message={passError} onDismiss={() => setPassError('')} />
-          <StatusBanner
-            type="success"
-            message={passSuccess}
-            onDismiss={() => setPassSuccess('')}
-          />
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">Current Password</label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">New Password</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              maxLength={72}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="At least 8 chars, letters & digits"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              Confirm New Password
-            </label>
-            <input
-              type="password"
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={changingPass}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-          >
-            <KeyRound className="h-3.5 w-3.5" />
-            <span>{changingPass ? 'Updating…' : 'Update Password'}</span>
-          </button>
-        </form>
-      </div>
-
-      {/* Security & Backend Status */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-600" />
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                Session & Backend Configuration
-              </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                JWT access tokens are kept in browser <code>sessionStorage</code> (cleared on tab
-                close or sign out) and transmitted via <code>Authorization: Bearer</code> headers.
-                Gemini API keys remain strictly on the backend.
-              </p>
-              {health && (
-                <p className="mt-2 text-xs text-slate-700">
-                  API Status: <strong>{health.status}</strong> • Qdrant Mode:{' '}
-                  <strong>{health.qdrant_mode}</strong> • Active Model:{' '}
-                  <strong>{health.gemini_model}</strong>
-                </p>
-              )}
-            </div>
-          </div>
-
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={LogOut}
             onClick={() => {
               logout('You have signed out safely.')
               navigate('/login')
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </div>
+            Sign Out
+          </Button>
+        </CardContent>
+      </Card>
 
       <LegalDisclaimer />
     </div>

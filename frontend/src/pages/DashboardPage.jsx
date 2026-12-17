@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Activity,
-  ArrowRight,
   CheckCircle2,
+  FileCheck2,
   FileDown,
   FileText,
   GitCompare,
@@ -13,6 +13,19 @@ import {
   UploadCloud,
 } from 'lucide-react'
 import { LegalDisclaimer, StatusBanner } from '../components/StatusBanner'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardGridSkeleton,
+  CardHeader,
+  EmptyState,
+  FileTypeBadge,
+  PageHeader,
+  StatCard,
+  StatusBadge,
+} from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import {
   chatApi,
@@ -36,26 +49,30 @@ export function DashboardPage() {
     health: null,
   })
 
+  const fetchAll = async () => {
+    const [docsRes, jobsRes, convsRes, cmpsRes, repsRes, healthRes] = await Promise.all([
+      documentsApi.list(),
+      documentsApi.listJobs(),
+      chatApi.listConversations(),
+      comparisonsApi.list(),
+      reportsApi.list(),
+      systemApi.health().catch(() => null),
+    ])
+    return {
+      documents: docsRes.documents || [],
+      jobs: jobsRes.jobs || [],
+      conversations: convsRes.conversations || [],
+      comparisons: cmpsRes.comparisons || [],
+      reports: repsRes.reports || [],
+      health: healthRes,
+    }
+  }
+
   const loadDashboard = async () => {
     setLoading(true)
     setError('')
     try {
-      const [docsRes, jobsRes, convsRes, cmpsRes, repsRes, healthRes] = await Promise.all([
-        documentsApi.list(),
-        documentsApi.listJobs(),
-        chatApi.listConversations(),
-        comparisonsApi.list(),
-        reportsApi.list(),
-        systemApi.health().catch(() => null),
-      ])
-      setStats({
-        documents: docsRes.documents || [],
-        jobs: jobsRes.jobs || [],
-        conversations: convsRes.conversations || [],
-        comparisons: cmpsRes.comparisons || [],
-        reports: repsRes.reports || [],
-        health: healthRes,
-      })
+      setStats(await fetchAll())
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to load workspace dashboard.'))
     } finally {
@@ -65,24 +82,9 @@ export function DashboardPage() {
 
   useEffect(() => {
     let active = true
-    Promise.all([
-      documentsApi.list(),
-      documentsApi.listJobs(),
-      chatApi.listConversations(),
-      comparisonsApi.list(),
-      reportsApi.list(),
-      systemApi.health().catch(() => null),
-    ])
-      .then(([docsRes, jobsRes, convsRes, cmpsRes, repsRes, healthRes]) => {
-        if (!active) return
-        setStats({
-          documents: docsRes.documents || [],
-          jobs: jobsRes.jobs || [],
-          conversations: convsRes.conversations || [],
-          comparisons: cmpsRes.comparisons || [],
-          reports: repsRes.reports || [],
-          health: healthRes,
-        })
+    fetchAll()
+      .then((next) => {
+        if (active) setStats(next)
       })
       .catch((err) => {
         if (active) setError(extractErrorMessage(err, 'Failed to load workspace dashboard.'))
@@ -95,223 +97,361 @@ export function DashboardPage() {
     }
   }, [])
 
-  const cards = [
-    {
-      label: 'Uploaded Documents',
-      value: stats.documents.length,
-      icon: FileText,
-      to: '/documents',
-      color: 'text-indigo-600 bg-indigo-50',
-    },
-    {
-      label: 'Chat Conversations',
-      value: stats.conversations.length,
-      icon: MessageSquareText,
-      to: '/chat',
-      color: 'text-sky-600 bg-sky-50',
-    },
-    {
-      label: 'Contract Comparisons',
-      value: stats.comparisons.length,
-      icon: GitCompare,
-      to: '/comparisons',
-      color: 'text-amber-600 bg-amber-50',
-    },
-    {
-      label: 'PDF Reports',
-      value: stats.reports.length,
-      icon: FileDown,
-      to: '/reports',
-      color: 'text-emerald-600 bg-emerald-50',
-    },
-  ]
+  const completedJobsCount = stats.jobs.filter((j) => j.status === 'completed').length
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Welcome back{user?.full_name ? `, ${user.full_name}` : ''}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Overview of your legal documents, ingestion jobs, analyses, and downloadable reports.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={loadDashboard}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-          <Link
-            to="/upload"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-          >
-            <UploadCloud className="h-4 w-4" />
-            <span>Upload Contract</span>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title={`Welcome back${user?.full_name ? `, ${user.full_name}` : ''}`}
+        description="Overview of your legal documents, indexing jobs, AI conversations, comparisons, and PDF reports."
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={loadDashboard}
+            >
+              Refresh
+            </Button>
+            <Link to="/upload">
+              <Button variant="primary" size="sm" icon={UploadCloud}>
+                Upload Contract
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
 
+      {/* Live backend health bar */}
       {stats.health && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
-          <div className="flex items-center gap-2 text-slate-700">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-xs shadow-[var(--shadow-card)]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              Backend <strong className="capitalize">{stats.health.status}</strong>
+            </span>
+            <span className="text-slate-300">•</span>
             <span>
-              Backend <strong>{stats.health.status}</strong> • Qdrant:{' '}
-              <strong>{stats.health.qdrant_mode}</strong> • Model:{' '}
-              <strong>{stats.health.gemini_model}</strong>
+              Vector Store: <strong className="text-slate-800">{stats.health.qdrant_mode}</strong>
+            </span>
+            <span className="text-slate-300">•</span>
+            <span>
+              Model:{' '}
+              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
+                {stats.health.gemini_model}
+              </code>
             </span>
           </div>
-          <span
-            className={`rounded-full px-2.5 py-0.5 font-semibold ${
-              stats.health.gemini_configured
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-amber-50 text-amber-700'
-            }`}
-          >
+          <Badge tone={stats.health.gemini_configured ? 'emerald' : 'amber'} dot>
             {stats.health.gemini_configured ? 'Gemini Key Configured' : 'Gemini Key Missing'}
-          </span>
+          </Badge>
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map(({ label, value, icon: Icon, to, color }) => (
-          <Link
-            key={label}
-            to={to}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-200 hover:shadow-sm"
-          >
-            <div className="flex items-center justify-between">
-              <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${color}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
-            </div>
-            <p className="mt-4 text-2xl font-bold text-slate-900">{loading ? '—' : value}</p>
-            <p className="mt-0.5 text-xs font-medium text-slate-600">{label}</p>
-          </Link>
-        ))}
-      </div>
+      {/* KPI Stat Cards */}
+      {loading ? (
+        <CardGridSkeleton count={4} />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="Uploaded Documents"
+            value={stats.documents.length}
+            sublabel={`${completedJobsCount}/${stats.jobs.length} indexing jobs completed`}
+            icon={FileText}
+            to="/documents"
+            tone="indigo"
+          />
+          <StatCard
+            label="Chat Conversations"
+            value={stats.conversations.length}
+            sublabel="Multi-turn evidence-cited threads"
+            icon={MessageSquareText}
+            to="/chat"
+            tone="sky"
+          />
+          <StatCard
+            label="Contract Comparisons"
+            value={stats.comparisons.length}
+            sublabel="Side-by-side clause diffs"
+            icon={GitCompare}
+            to="/comparisons"
+            tone="amber"
+          />
+          <StatCard
+            label="PDF Reports"
+            value={stats.reports.length}
+            sublabel="Exported legal dossiers"
+            icon={FileDown}
+            to="/reports"
+            tone="emerald"
+          />
+        </div>
+      )}
 
+      {/* Quick Launch Strip */}
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+          <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Quick Actions
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/chat">
+              <Button variant="subtle" size="xs" icon={MessageSquareText}>
+                Ask AI Question
+              </Button>
+            </Link>
+            <Link to="/analysis/clauses">
+              <Button variant="secondary" size="xs" icon={FileCheck2}>
+                Extract Clauses
+              </Button>
+            </Link>
+            <Link to="/analysis/risks">
+              <Button variant="secondary" size="xs" icon={ShieldAlert}>
+                Run Risk Screening
+              </Button>
+            </Link>
+            <Link to="/comparisons">
+              <Button variant="secondary" size="xs" icon={GitCompare}>
+                Compare Two Contracts
+              </Button>
+            </Link>
+            <Link to="/reports">
+              <Button variant="secondary" size="xs" icon={FileDown}>
+                Generate PDF Report
+              </Button>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Main 2x2 Activity Grid */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Recent Documents</h2>
-            <Link to="/documents" className="text-xs font-semibold text-indigo-600 hover:underline">
-              View All
-            </Link>
-          </div>
-          {loading ? (
-            <p className="text-sm text-slate-500">Loading documents…</p>
-          ) : stats.documents.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center">
-              <p className="text-sm text-slate-600">No documents uploaded yet.</p>
-              <Link
-                to="/upload"
-                className="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline"
-              >
-                Upload your first PDF, DOCX, or TXT contract
+        {/* Recent Documents */}
+        <Card>
+          <CardHeader
+            title="Recent Documents"
+            subtitle="Ready for Q&A, clause extraction, and risk screening"
+            action={
+              <Link to="/documents" className="text-xs font-semibold text-indigo-600 hover:underline">
+                View All
               </Link>
-            </div>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {stats.documents.slice(0, 5).map((doc) => (
-                <li key={doc.document_id} className="flex items-center justify-between py-3">
-                  <div className="min-w-0">
-                    <Link
-                      to={`/documents/${doc.document_id}`}
-                      className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600"
-                    >
-                      {doc.filename}
-                    </Link>
-                    <p className="text-xs text-slate-500">
-                      {doc.file_type.toUpperCase()} • {doc.total_chunks} chunks •{' '}
-                      {doc.has_reliable_pagination ? `${doc.total_pages} pages` : 'Paragraph-indexed'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to={`/analysis/risks?doc=${doc.document_id}`}
-                      className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
-                    >
-                      Risks
-                    </Link>
-                    <Link
-                      to={`/chat?doc=${doc.document_id}`}
-                      className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
-                    >
-                      Chat
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+            }
+          />
+          <CardContent>
+            {loading ? (
+              <p className="py-6 text-center text-xs text-slate-500">Loading documents…</p>
+            ) : stats.documents.length === 0 ? (
+              <EmptyState
+                icon={FileText}
+                title="No documents uploaded yet"
+                description="Upload a PDF, DOCX, or TXT contract to start indexing and analysis."
+                action={
+                  <Link to="/upload">
+                    <Button variant="primary" size="xs" icon={UploadCloud}>
+                      Upload First Contract
+                    </Button>
+                  </Link>
+                }
+              />
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {stats.documents.slice(0, 5).map((doc) => (
+                  <li key={doc.document_id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <FileTypeBadge fileType={doc.file_type} />
+                        <Link
+                          to={`/documents/${doc.document_id}`}
+                          className="truncate text-sm font-semibold text-slate-900 hover:text-indigo-600"
+                        >
+                          {doc.filename}
+                        </Link>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {doc.total_chunks} chunks •{' '}
+                        {doc.has_reliable_pagination ? `${doc.total_pages} pages` : 'Paragraph-indexed'}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <Link
+                        to={`/analysis/risks?doc=${doc.document_id}`}
+                        className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Risks
+                      </Link>
+                      <Link
+                        to={`/chat?doc=${doc.document_id}`}
+                        className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                      >
+                        Chat
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Recent Processing Jobs</h2>
-            <Link to="/jobs" className="text-xs font-semibold text-indigo-600 hover:underline">
-              All Jobs
-            </Link>
-          </div>
-          {loading ? (
-            <p className="text-sm text-slate-500">Loading jobs…</p>
-          ) : stats.jobs.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-600">
-              Processing job statuses appear here whenever documents are uploaded.
-            </div>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {stats.jobs.slice(0, 5).map((job) => (
-                <li key={job.job_id} className="flex items-center justify-between py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-900">{job.filename}</p>
-                    <p className="text-xs text-slate-500">
-                      Stage: {job.stage} ({job.progress_percent}%)
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      job.status === 'completed'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : job.status === 'failed'
-                          ? 'bg-rose-50 text-rose-700'
-                          : 'bg-amber-50 text-amber-700'
-                    }`}
+        {/* Recent Processing Jobs */}
+        <Card>
+          <CardHeader
+            title="Processing Jobs"
+            subtitle="Document ingestion and vector indexing pipeline runs"
+            action={
+              <Link to="/jobs" className="text-xs font-semibold text-indigo-600 hover:underline">
+                All Jobs
+              </Link>
+            }
+          />
+          <CardContent>
+            {loading ? (
+              <p className="py-6 text-center text-xs text-slate-500">Loading jobs…</p>
+            ) : stats.jobs.length === 0 ? (
+              <EmptyState
+                icon={Activity}
+                title="No processing jobs yet"
+                description="Pipeline stage and indexing metrics appear automatically on upload."
+              />
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {stats.jobs.slice(0, 5).map((job) => (
+                  <li key={job.job_id} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-900">{job.filename}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Stage: <span className="capitalize">{job.stage}</span> ({job.progress_percent}%)
+                      </p>
+                    </div>
+                    <StatusBadge status={job.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Recent Conversations */}
+        <Card>
+          <CardHeader
+            title="Recent Conversations"
+            subtitle="Resume citation-backed contract Q&A threads"
+            action={
+              <Link to="/chat" className="text-xs font-semibold text-indigo-600 hover:underline">
+                Open Chat
+              </Link>
+            }
+          />
+          <CardContent>
+            {loading ? (
+              <p className="py-6 text-center text-xs text-slate-500">Loading conversations…</p>
+            ) : stats.conversations.length === 0 ? (
+              <EmptyState
+                icon={MessageSquareText}
+                title="No conversations started"
+                description="Ask questions across one or more uploaded agreements to create a thread."
+                action={
+                  <Link to="/chat">
+                    <Button variant="secondary" size="xs" icon={MessageSquareText}>
+                      Start Chat
+                    </Button>
+                  </Link>
+                }
+              />
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {stats.conversations.slice(0, 5).map((conv) => (
+                  <li key={conv.conversation_id} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to="/chat"
+                        className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600"
+                      >
+                        {conv.title}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {conv.message_count} messages • Updated{' '}
+                        {new Date(conv.updated_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Badge tone="sky">{conv.document_ids?.length || 'All'} docs</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Recent Comparisons & Reports */}
+        <Card>
+          <CardHeader
+            title="Recent Comparisons & Reports"
+            subtitle="Side-by-side contract diffs and exported PDFs"
+            action={
+              <div className="flex items-center gap-3 text-xs font-semibold">
+                <Link to="/comparisons" className="text-indigo-600 hover:underline">
+                  Comparisons
+                </Link>
+                <Link to="/reports" className="text-indigo-600 hover:underline">
+                  Reports
+                </Link>
+              </div>
+            }
+          />
+          <CardContent className="space-y-4">
+            {loading ? (
+              <p className="py-6 text-center text-xs text-slate-500">Loading activity…</p>
+            ) : stats.comparisons.length === 0 && stats.reports.length === 0 ? (
+              <EmptyState
+                icon={FileDown}
+                title="No comparisons or PDF reports yet"
+                description="Compare two contract drafts or export an executive PDF report from any uploaded document."
+              />
+            ) : (
+              <div className="space-y-3">
+                {stats.comparisons.slice(0, 3).map((cmp) => (
+                  <Link
+                    key={cmp.comparison_id}
+                    to="/comparisons"
+                    className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-indigo-200 hover:bg-indigo-50/30"
                   >
-                    {job.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-            <Link
-              to="/analysis/risks"
-              className="flex items-center gap-2 rounded-lg border border-slate-200 p-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <ShieldAlert className="h-4 w-4 text-amber-600" />
-              <span>Run Risk Screening</span>
-            </Link>
-            <Link
-              to="/comparisons"
-              className="flex items-center gap-2 rounded-lg border border-slate-200 p-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Activity className="h-4 w-4 text-indigo-600" />
-              <span>Compare Two Contracts</span>
-            </Link>
-          </div>
-        </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-slate-900">
+                        {cmp.document_a_filename} ↔ {cmp.document_b_filename}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        +{cmp.added_count} added • -{cmp.removed_count} removed • ~
+                        {cmp.modified_count} modified
+                      </p>
+                    </div>
+                    <Badge tone="amber" className="shrink-0">Comparison</Badge>
+                  </Link>
+                ))}
+                {stats.reports.slice(0, 3).map((rep) => (
+                  <Link
+                    key={rep.report_id}
+                    to="/reports"
+                    className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-emerald-200 hover:bg-emerald-50/30"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-slate-900">
+                        {rep.report_filename}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                        Source: {rep.filename} • {(rep.file_size_bytes / 1024).toFixed(1)} KB
+                      </p>
+                    </div>
+                    <Badge tone="emerald" className="shrink-0">PDF Report</Badge>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <LegalDisclaimer />

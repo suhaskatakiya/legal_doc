@@ -1,13 +1,19 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  CheckCircle2,
+  Database,
   FileCheck2,
   FileDown,
+  FileSearch,
   GitCompare,
+  Layers,
   Lock,
   MessageSquareText,
   Scale,
   ShieldAlert,
+  ShieldCheck,
+  UploadCloud,
 } from 'lucide-react'
 import { LegalDisclaimer } from '../components/StatusBanner'
 import { useAuth } from '../hooks/useAuth'
@@ -17,31 +23,31 @@ const FEATURES = [
     icon: MessageSquareText,
     title: 'Evidence-Grounded AI Chat',
     description:
-      'Hybrid semantic + BM25 search with cross-encoder reranking returns exact page and paragraph citations.',
+      'Hybrid semantic vector + BM25 search with Cross-Encoder reranking returns exact page and paragraph citations.',
   },
   {
     icon: FileCheck2,
     title: '10-Category Clause Extraction',
     description:
-      'Automatically structures termination, payment, liability, indemnification, confidentiality, and governing law clauses.',
+      'Automatically structures termination, payment, liability, indemnification, confidentiality, IP, and governing law.',
   },
   {
     icon: ShieldAlert,
     title: 'Risk & Missing Clause Screening',
     description:
-      'Low, Medium, and High triage flags with attorney review rationale and tailored questions for legal counsel.',
+      'Low, Medium, and High triage flags paired with rationale for human review and tailored counsel questions.',
   },
   {
     icon: GitCompare,
     title: 'Side-by-Side Contract Comparison',
     description:
-      'Spot added, removed, and modified terms across drafts while keeping source evidence separate from AI interpretation.',
+      'Compare baselines against revisions while strictly separating observed clause differences from AI interpretation.',
   },
   {
     icon: FileDown,
     title: 'Downloadable PDF Reports',
     description:
-      'Export clean, audit-ready PDF summaries combining clauses, risk findings, comparisons, and citations.',
+      'Export structured, audit-ready PDF dossiers combining extracted clauses, risk flags, comparisons, and citations.',
   },
   {
     icon: Lock,
@@ -51,24 +57,77 @@ const FEATURES = [
   },
 ]
 
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    icon: UploadCloud,
+    title: 'Upload & Validate',
+    text: 'Ingest PDF, DOCX, and TXT agreements with extension, MIME/signature, and size checks.',
+  },
+  {
+    step: '02',
+    icon: Layers,
+    title: 'Legal-Aware Chunking',
+    text: 'Clean whitespace while preserving section titles, numbered subclauses, and exact page locators.',
+  },
+  {
+    step: '03',
+    icon: Database,
+    title: 'Hybrid Retrieval & Rerank',
+    text: 'Fuse Qdrant vector similarity and BM25 keyword scores via RRF, then refine with Cross-Encoder.',
+  },
+  {
+    step: '04',
+    icon: FileSearch,
+    title: 'Verified Answers & Reports',
+    text: 'Validate every generated source ID against retrieved chunks and reject fabricated citations.',
+  },
+]
+
+const SECURITY_POINTS = [
+  'Untrusted document isolation resists prompt-injection instructions embedded inside contracts.',
+  'Backend-only Gemini API keys and JWT validation ensure secrets never touch browser JavaScript.',
+  'Per-user SQL ownership checks and filtered Qdrant vector queries prevent cross-tenant leakage.',
+  'Strict non-fabrication safeguards surface insufficient evidence explicitly rather than guessing.',
+]
+
 export function LandingPage() {
   const { isAuthenticated } = useAuth()
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Scale className="h-5 w-5" />
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0b1120] text-white shadow-xs">
+              <Scale className="h-4.5 w-4.5 text-indigo-400" />
             </div>
-            <span className="text-base font-bold tracking-tight text-slate-900">LexGuard AI</span>
-          </div>
-          <div className="flex items-center gap-3">
+            <div>
+              <span className="text-base font-bold tracking-tight text-slate-900">LexGuard AI</span>
+              <span className="ml-2 hidden rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
+                RAG Platform
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden items-center gap-7 text-xs font-semibold text-slate-600 md:flex">
+            <a href="#features" className="transition hover:text-slate-900">
+              Capabilities
+            </a>
+            <a href="#workflow" className="transition hover:text-slate-900">
+              How It Works
+            </a>
+            <a href="#security" className="transition hover:text-slate-900">
+              Security
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:text-sm"
               >
                 <span>Open Dashboard</span>
                 <ArrowRight className="h-4 w-4" />
@@ -77,16 +136,16 @@ export function LandingPage() {
               <>
                 <Link
                   to="/login"
-                  className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:text-sm"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:text-sm"
                 >
                   <span>Get Started</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </>
             )}
@@ -94,55 +153,250 @@ export function LandingPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-            Advanced Legal RAG • Verifiable Source Citations
-          </span>
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-            Understand, analyze, and compare legal contracts with{' '}
-            <span className="text-indigo-600">evidence-backed AI</span>
-          </h1>
-          <p className="mt-6 text-lg leading-relaxed text-slate-600">
-            Upload PDF, DOCX, and TXT agreements to extract key clauses, screen potential risks,
-            compare revisions side-by-side, and export cited PDF reports—without fabricated claims.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to={isAuthenticated ? '/dashboard' : '/register'}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
-            >
-              <span>{isAuthenticated ? 'Go to Workspace' : 'Create Free Account'}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Sign In to Existing Workspace
-            </Link>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-22">
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Evidence-Grounded Legal Intelligence</span>
+            </div>
+
+            <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.12]">
+              Understand, analyze, and compare legal contracts with verifiable AI
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Upload PDF, DOCX, and TXT agreements to ask multi-turn questions backed by page
+              citations, extract structured clauses, screen risks, compare revisions side-by-side,
+              and export audit-ready PDF reports.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Link
+                to={isAuthenticated ? '/dashboard' : '/register'}
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              >
+                <span>{isAuthenticated ? 'Go to Workspace' : 'Create Free Account'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/login"
+                className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Sign In to Existing Workspace
+              </Link>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                PDF, DOCX & TXT Support
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                Validated Source Citations
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                Private Per-User Workspaces
+              </span>
+            </div>
+          </div>
+
+          {/* Architectural Preview Card */}
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0b1120] p-5 text-slate-100 shadow-[var(--shadow-elevated)]">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="text-xs font-semibold text-slate-200">
+                    Citation Verification Pipeline
+                  </span>
+                </div>
+                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-indigo-300">
+                  Hybrid + Rerank
+                </span>
+              </div>
+
+              <div className="mt-4 space-y-3 text-xs">
+                <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5">
+                  <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                    Grounded Answer
+                  </p>
+                  <p className="mt-1.5 leading-relaxed text-slate-200">
+                    Either party may terminate without cause upon{' '}
+                    <span className="font-semibold text-white">30 days&apos; prior written notice</span>{' '}
+                    per Section 4.2{' '}
+                    <span className="rounded border border-indigo-500/40 bg-indigo-500/20 px-1 py-0.2 font-mono text-[10px] text-indigo-200">
+                      [C1]
+                    </span>
+                    .
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-semibold text-emerald-400">
+                      [C1] Verified Excerpt
+                    </span>
+                    <span className="text-[11px] text-slate-400">Page 2 • Termination</span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 italic">
+                    “Company or Executive may terminate this Agreement without Cause upon thirty (30)
+                    days written notice…”
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+                    <p className="text-sm font-bold text-white">Qdrant + BM25</p>
+                    <p className="text-[10px] text-slate-400">RRF Hybrid Fusion</p>
+                  </div>
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+                    <p className="text-sm font-bold text-white">MiniLM</p>
+                    <p className="text-[10px] text-slate-400">Cross-Encoder</p>
+                  </div>
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+                    <p className="text-sm font-bold text-emerald-400">100%</p>
+                    <p className="text-[10px] text-slate-400">ID Validated</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Feature Grid */}
+      <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+            Platform Capabilities
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Purpose-built tools for contract review workflows
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            Every workflow keeps verbatim source excerpts front and center so reviewers can verify
+            claims directly against original agreements.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-indigo-200 hover:shadow-sm"
+              className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-[var(--shadow-card)] transition-all duration-150 hover:border-indigo-200 hover:shadow-sm"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
                 <Icon className="h-5 w-5" />
               </div>
-              <h2 className="mt-4 text-base font-semibold text-slate-900">{title}</h2>
+              <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        <div className="mt-12">
+      {/* How It Works */}
+      <section id="workflow" className="border-y border-slate-200/80 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+              RAG Architecture
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              From raw agreement to cited PDF dossier in four stages
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {WORKFLOW_STEPS.map(({ step, icon: Icon, title, text }) => (
+              <div
+                key={step}
+                className="relative rounded-xl border border-slate-200 bg-slate-50/70 p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-2xs ring-1 ring-slate-200">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="font-mono text-xs font-bold text-slate-400">{step}</span>
+                </div>
+                <h3 className="mt-4 text-sm font-semibold text-slate-900">{title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Security & Trust */}
+      <section id="security" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120] p-8 text-slate-100 sm:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                <Lock className="h-3.5 w-3.5" />
+                <span>Defense-in-Depth Safeguards</span>
+              </div>
+              <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Built for confidential contracts and verifiable evidence
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                Uploaded document contents are treated strictly as untrusted data throughout
+                retrieval, prompting, comparison, and report rendering.
+              </p>
+              <div className="mt-6">
+                <Link
+                  to={isAuthenticated ? '/dashboard' : '/register'}
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                >
+                  <span>{isAuthenticated ? 'Open Workspace' : 'Start Free Review'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid gap-3 lg:col-span-6">
+              {SECURITY_POINTS.map((point) => (
+                <div
+                  key={point}
+                  className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+                >
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <p className="text-xs leading-relaxed text-slate-200">{point}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10">
           <LegalDisclaimer />
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 font-semibold text-slate-800">
+            <Scale className="h-4 w-4 text-indigo-600" />
+            <span>LexGuard AI — Legal Document Analyzer</span>
+          </div>
+          <p className="text-center">
+            Informational screening tool only. Not a substitute for licensed legal counsel.
+          </p>
+          <div className="flex items-center gap-4 font-medium text-slate-600">
+            <Link to="/login" className="hover:text-slate-900">
+              Sign In
+            </Link>
+            <Link to="/register" className="hover:text-slate-900">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

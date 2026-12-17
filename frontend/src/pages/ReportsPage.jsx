@@ -1,6 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Download, FileDown, FilePlus2, Trash2 } from 'lucide-react'
+import { Download, FileDown, FilePlus2, RefreshCw, Trash2 } from 'lucide-react'
 import { LegalDisclaimer, StatusBanner } from '../components/StatusBanner'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  ConfirmDialog,
+  EmptyState,
+  PageHeader,
+  Select,
+  TableSkeleton,
+} from '../components/ui'
+import { useToast } from '../hooks/useToast'
 import {
   comparisonsApi,
   documentsApi,
@@ -10,6 +23,7 @@ import {
 } from '../services/api'
 
 export function ReportsPage() {
+  const toast = useToast()
   const [documents, setDocuments] = useState([])
   const [comparisons, setComparisons] = useState([])
   const [reports, setReports] = useState([])
@@ -21,8 +35,31 @@ export function ReportsPage() {
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
   const [downloadingId, setDownloadingId] = useState(null)
+  const [confirmReport, setConfirmReport] = useState(null)
+  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  const refreshReports = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const [docsRes, cmpRes, repRes] = await Promise.all([
+        documentsApi.list(),
+        comparisonsApi.list(),
+        reportsApi.list(),
+      ])
+      const docs = docsRes.documents || []
+      setDocuments(docs)
+      setComparisons(cmpRes.comparisons || [])
+      setReports(repRes.reports || [])
+      if (!docId && docs.length > 0) setDocId(docs[0].document_id)
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to load PDF reports.'))
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -65,7 +102,9 @@ export function ReportsPage() {
       setReports((prev) => [created, ...prev])
       setSuccess(`Generated PDF report "${created.report_filename}".`)
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to generate PDF report.'))
+      const msg = extractErrorMessage(err, 'Failed to generate PDF report.')
+      setError(msg)
+      toast.error(msg)
     } finally {
       setGenerating(false)
     }
@@ -77,22 +116,30 @@ export function ReportsPage() {
     try {
       const blob = await reportsApi.downloadBlob(report.report_id)
       triggerBlobDownload(blob, report.report_filename)
+      toast.success(`Downloaded "${report.report_filename}".`)
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to download PDF report.'))
+      const msg = extractErrorMessage(err, 'Failed to download PDF report.')
+      setError(msg)
+      toast.error(msg)
     } finally {
       setDownloadingId(null)
     }
   }
 
-  const handleDelete = async (report) => {
-    if (!window.confirm(`Delete report "${report.report_filename}"?`)) return
+  const handleConfirmDelete = async () => {
+    if (!confirmReport) return
+    setDeleting(true)
     setError('')
     try {
-      await reportsApi.delete(report.report_id)
-      setReports((prev) => prev.filter((r) => r.report_id !== report.report_id))
+      await reportsApi.delete(confirmReport.report_id)
+      setReports((prev) => prev.filter((r) => r.report_id !== confirmReport.report_id))
+      setConfirmReport(null)
       setSuccess('PDF report deleted.')
+      toast.success('PDF report deleted.')
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to delete PDF report.'))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -102,166 +149,183 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">PDF Analysis Reports</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Generate and download structured PDF reports containing clauses, risks, comparisons, and
-          legal disclaimers.
-        </p>
-      </div>
+      <PageHeader
+        title="PDF Analysis Reports"
+        description="Generate and download structured PDF dossiers containing clauses, risks, comparisons, and legal disclaimers."
+        badge={<Badge tone="emerald">{reports.length} reports</Badge>}
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={RefreshCw}
+            loading={loading}
+            onClick={refreshReports}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
       <StatusBanner type="success" message={success} onDismiss={() => setSuccess('')} />
 
-      <form
-        onSubmit={handleGenerate}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
-      >
-        <h2 className="text-sm font-semibold text-slate-900">Generate New PDF Report</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">Target Document</label>
-            <select
-              value={docId}
-              onChange={(e) => {
-                setDocId(e.target.value)
-                setComparisonId('')
-              }}
-              disabled={loading || documents.length === 0}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            >
-              {documents.length === 0 ? (
-                <option value="">No documents available</option>
-              ) : (
-                documents.map((d) => (
-                  <option key={d.document_id} value={d.document_id}>
-                    {d.filename}
+      <Card>
+        <CardHeader
+          title="Generate New PDF Report"
+          subtitle="Combine document analysis, extracted evidence, and optional comparisons"
+        />
+        <CardContent>
+          <form onSubmit={handleGenerate} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                id="rep-doc-select"
+                label="Target Document"
+                value={docId}
+                onChange={(e) => {
+                  setDocId(e.target.value)
+                  setComparisonId('')
+                }}
+                disabled={loading || documents.length === 0}
+              >
+                {documents.length === 0 ? (
+                  <option value="">No documents available</option>
+                ) : (
+                  documents.map((d) => (
+                    <option key={d.document_id} value={d.document_id}>
+                      {d.filename}
+                    </option>
+                  ))
+                )}
+              </Select>
+
+              <Select
+                id="rep-cmp-select"
+                label="Include Comparison (Optional)"
+                value={comparisonId}
+                onChange={(e) => setComparisonId(e.target.value)}
+              >
+                <option value="">None (Document analysis only)</option>
+                {eligibleComparisons.map((c) => (
+                  <option key={c.comparison_id} value={c.comparison_id}>
+                    {c.document_a_filename} ↔ {c.document_b_filename}
                   </option>
-                ))
-              )}
-            </select>
-          </div>
+                ))}
+              </Select>
+            </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              Include Comparison (Optional)
-            </label>
-            <select
-              value={comparisonId}
-              onChange={(e) => setComparisonId(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            >
-              <option value="">None (Document analysis only)</option>
-              {eligibleComparisons.map((c) => (
-                <option key={c.comparison_id} value={c.comparison_id}>
-                  {c.document_a_filename} ↔ {c.document_b_filename}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap gap-5 text-xs font-medium text-slate-700">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={includeClauses}
+                    onChange={(e) => setIncludeClauses(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>Include Extracted Clauses</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={includeRisks}
+                    onChange={(e) => setIncludeRisks(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>Include Risk Findings</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={forceRefresh}
+                    onChange={(e) => setForceRefresh(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>Re-run AI analysis fresh</span>
+                </label>
+              </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-          <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-700">
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={includeClauses}
-                onChange={(e) => setIncludeClauses(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600"
-              />
-              <span>Include Extracted Clauses</span>
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={includeRisks}
-                onChange={(e) => setIncludeRisks(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600"
-              />
-              <span>Include Risk Findings</span>
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={forceRefresh}
-                onChange={(e) => setForceRefresh(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600"
-              />
-              <span>Re-run AI analysis fresh</span>
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={generating || !docId}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-          >
-            <FilePlus2 className="h-4 w-4" />
-            <span>{generating ? 'Generating PDF…' : 'Generate PDF Report'}</span>
-          </button>
-        </div>
-      </form>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={generating}
+                disabled={generating || !docId}
+                icon={FilePlus2}
+              >
+                {generating ? 'Generating PDF…' : 'Generate PDF Report'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-          Loading saved PDF reports…
-        </div>
+        <TableSkeleton rows={4} columns={5} />
       ) : reports.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <FileDown className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-3 text-sm font-medium text-slate-700">No PDF reports generated yet.</p>
-        </div>
+        <EmptyState
+          icon={FileDown}
+          title="No PDF reports generated yet."
+          description="Select a document above and click “Generate PDF Report” to export an evidence-cited PDF summary."
+        />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase">
+              <thead className="bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-4 py-3">Report File</th>
+                  <th className="px-5 py-3">Report File</th>
                   <th className="px-4 py-3">Source Document</th>
                   <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Size</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3">Size &amp; Status</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {reports.map((rep) => (
-                  <tr key={rep.report_id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3.5">
+                  <tr key={rep.report_id} className="transition-colors hover:bg-slate-50/70">
+                    <td className="px-5 py-3.5">
                       <p className="font-semibold text-slate-900">{rep.report_filename}</p>
-                      <p className="text-xs text-slate-500">
-                        <code>{rep.report_id}</code>
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                        {rep.report_id}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-700">{rep.filename}</td>
+                    <td className="px-4 py-3.5 text-xs font-medium text-slate-700">
+                      {rep.filename}
+                    </td>
                     <td className="px-4 py-3.5">
-                      <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 capitalize">
-                        {rep.report_type.replace('_', ' ')}
-                      </span>
+                      <Badge tone="indigo" className="capitalize">
+                        {rep.report_type.replace(/_/g, ' ')}
+                      </Badge>
                     </td>
                     <td className="px-4 py-3.5 text-xs text-slate-600">
-                      {(rep.file_size_bytes / 1024).toFixed(1)} KB
+                      <div className="flex items-center gap-2">
+                        <span className="tabular-nums">
+                          {(rep.file_size_bytes / 1024).toFixed(1)} KB
+                        </span>
+                        <Badge tone="emerald" dot>
+                          Ready
+                        </Badge>
+                      </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-3.5">
                       <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={downloadingId === rep.report_id}
+                        <Button
+                          variant="primary"
+                          size="xs"
+                          icon={Download}
+                          loading={downloadingId === rep.report_id}
                           onClick={() => handleDownload(rep)}
-                          className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                         >
-                          <Download className="h-3.5 w-3.5" />
-                          <span>{downloadingId === rep.report_id ? 'Downloading…' : 'Download'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(rep)}
-                          className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                          {downloadingId === rep.report_id ? 'Downloading…' : 'Download'}
+                        </Button>
+                        <Button
+                          variant="dangerSubtle"
+                          size="xs"
+                          icon={Trash2}
+                          onClick={() => setConfirmReport(rep)}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          <span>Delete</span>
-                        </button>
+                          Delete
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -269,10 +333,24 @@ export function ReportsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       )}
 
       <LegalDisclaimer />
+
+      <ConfirmDialog
+        open={Boolean(confirmReport)}
+        onClose={() => setConfirmReport(null)}
+        onConfirm={handleConfirmDelete}
+        loading={deleting}
+        title="Delete PDF report?"
+        confirmLabel="Delete Report"
+        message={
+          confirmReport
+            ? `Delete generated PDF report "${confirmReport.report_filename}" permanently?`
+            : ''
+        }
+      />
     </div>
   )
 }

@@ -2,18 +2,31 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
+  Copy,
   Download,
   FileCheck2,
   FileText,
   MessageSquareText,
-  Search,
   ShieldAlert,
 } from 'lucide-react'
 import { StatusBanner } from '../components/StatusBanner'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  FileTypeBadge,
+  PageHeader,
+  SearchInput,
+  Skeleton,
+} from '../components/ui'
+import { useToast } from '../hooks/useToast'
 import { documentsApi, extractErrorMessage, triggerBlobDownload } from '../services/api'
 
 export function DocumentViewerPage() {
   const { documentId } = useParams()
+  const toast = useToast()
   const [docMeta, setDocMeta] = useState(null)
   const [chunks, setChunks] = useState([])
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState('')
@@ -74,7 +87,16 @@ export function DocumentViewerPage() {
       const blob = await documentsApi.fetchFileBlob(docMeta.document_id, { download: true })
       triggerBlobDownload(blob, docMeta.filename)
     } catch (err) {
-      setError(extractErrorMessage(err, 'Unable to download document file.'))
+      toast.error(extractErrorMessage(err, 'Unable to download document file.'))
+    }
+  }
+
+  const handleCopyExcerpt = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('Chunk excerpt copied to clipboard.')
+    } catch {
+      toast.error('Clipboard copy unavailable in this browser context.')
     }
   }
 
@@ -90,158 +112,176 @@ export function DocumentViewerPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+      <PageHeader
+        backLink={
           <Link
             to="/documents"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Document Library</span>
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {docMeta?.filename || 'Document Viewer'}
-          </h1>
-          {docMeta && (
-            <p className="mt-1 text-xs text-slate-500">
-              ID: <code>{docMeta.document_id}</code> • {docMeta.file_type.toUpperCase()} •{' '}
-              {docMeta.total_chunks} indexed chunks •{' '}
-              {docMeta.has_reliable_pagination
-                ? `${docMeta.total_pages} pages`
-                : 'Unpaginated (paragraph locators)'}
-            </p>
-          )}
-        </div>
-
-        {docMeta && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleDownloadOriginal}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Download Original</span>
-            </button>
-            <Link
-              to={`/chat?doc=${docMeta.document_id}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              <MessageSquareText className="h-3.5 w-3.5" />
-              <span>Chat</span>
-            </Link>
-            <Link
-              to={`/analysis/clauses?doc=${docMeta.document_id}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100"
-            >
-              <FileCheck2 className="h-3.5 w-3.5" />
-              <span>Clauses</span>
-            </Link>
-            <Link
-              to={`/analysis/risks?doc=${docMeta.document_id}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100"
-            >
-              <ShieldAlert className="h-3.5 w-3.5" />
-              <span>Risks</span>
-            </Link>
-          </div>
-        )}
-      </div>
+        }
+        title={docMeta?.filename || 'Document Viewer'}
+        badge={docMeta && <FileTypeBadge fileType={docMeta.file_type} />}
+        description={
+          docMeta
+            ? `ID: ${docMeta.document_id} • ${docMeta.total_chunks} indexed chunks • ${
+                docMeta.has_reliable_pagination
+                  ? `${docMeta.total_pages} pages`
+                  : 'Unpaginated (paragraph locators)'
+              }`
+            : ''
+        }
+        actions={
+          docMeta && (
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={Download}
+                onClick={handleDownloadOriginal}
+              >
+                Download Original
+              </Button>
+              <Link to={`/chat?doc=${docMeta.document_id}`}>
+                <Button variant="primary" size="sm" icon={MessageSquareText}>
+                  Chat
+                </Button>
+              </Link>
+              <Link to={`/analysis/clauses?doc=${docMeta.document_id}`}>
+                <Button variant="secondary" size="sm" icon={FileCheck2}>
+                  Clauses
+                </Button>
+              </Link>
+              <Link to={`/analysis/risks?doc=${docMeta.document_id}`}>
+                <Button variant="secondary" size="sm" icon={ShieldAlert}>
+                  Risks
+                </Button>
+              </Link>
+            </>
+          )
+        }
+      />
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-          Loading document preview and indexed chunks…
+        <div className="grid gap-6 lg:grid-cols-12">
+          <Skeleton className="h-[580px] lg:col-span-6" />
+          <Skeleton className="h-[580px] lg:col-span-6" />
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left: File preview */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-6">
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <FileText className="h-4 w-4 text-indigo-600" />
-              <span>Original Document Preview</span>
-            </h2>
-            {pdfPreviewUrl ? (
-              <iframe
-                title="PDF Preview"
-                src={pdfPreviewUrl}
-                className="h-[640px] w-full rounded-lg border border-slate-200"
-              />
-            ) : textPreview ? (
-              <pre className="h-[640px] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
-                {textPreview}
-              </pre>
-            ) : (
-              <div className="flex h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
-                <FileText className="h-8 w-8 text-slate-400" />
-                <p className="mt-2 text-sm font-medium text-slate-700">
-                  Inline binary preview is not available for DOCX files.
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Inspect extracted paragraphs in the indexed chunks panel or download the original
-                  file.
-                </p>
-              </div>
-            )}
-          </div>
+          <Card className="overflow-hidden lg:col-span-6">
+            <CardHeader
+              title="Original Document Preview"
+              subtitle={docMeta ? `${(docMeta.file_size_bytes / 1024).toFixed(1)} KB source file` : ''}
+            />
+            <CardContent className="p-4">
+              {pdfPreviewUrl ? (
+                <iframe
+                  title="PDF Preview"
+                  src={pdfPreviewUrl}
+                  className="h-[640px] w-full rounded-lg border border-slate-200 bg-slate-50"
+                />
+              ) : textPreview ? (
+                <pre className="h-[640px] overflow-auto rounded-lg border border-slate-200 bg-slate-50/80 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
+                  {textPreview}
+                </pre>
+              ) : (
+                <div className="flex h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-500 shadow-2xs ring-1 ring-slate-200">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-slate-800">
+                    Inline binary preview is not available for DOCX files.
+                  </p>
+                  <p className="mt-1 max-w-xs text-xs text-slate-500">
+                    Inspect extracted paragraphs in the indexed chunks panel or download the
+                    original document.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={Download}
+                    onClick={handleDownloadOriginal}
+                    className="mt-4"
+                  >
+                    Download Original DOCX
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Right: Indexed Chunks */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-6">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Indexed Chunks ({filteredChunks.length})
-              </h2>
-              <label className="flex items-center gap-1.5 text-xs text-slate-600">
-                <input
-                  type="checkbox"
-                  checked={showRaw}
-                  onChange={(e) => setShowRaw(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600"
-                />
-                <span>Show raw source text</span>
-              </label>
-            </div>
-
-            <div className="relative mb-3">
-              <Search className="absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
-              <input
-                type="text"
+          <Card className="overflow-hidden lg:col-span-6">
+            <CardHeader
+              title={`Indexed Chunks (${filteredChunks.length})`}
+              subtitle="Legal-aware segments preserved for citation matching"
+              action={
+                <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={showRaw}
+                    onChange={(e) => setShowRaw(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>Show raw source text</span>
+                </label>
+              }
+            />
+            <CardContent className="p-4">
+              <SearchInput
                 value={chunkFilter}
                 onChange={(e) => setChunkFilter(e.target.value)}
+                onClear={() => setChunkFilter('')}
                 placeholder="Search inside chunks, headings, or locators…"
-                className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-xs focus:border-indigo-500 focus:outline-none"
+                className="mb-3.5"
               />
-            </div>
 
-            <div className="max-h-[590px] space-y-3 overflow-y-auto pr-1">
-              {filteredChunks.map((chunk) => (
-                <div
-                  key={chunk.chunk_id}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5"
-                >
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
-                    <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-700">
-                      Chunk #{chunk.chunk_index + 1} • {chunk.page_locator}
-                    </span>
-                    {chunk.section_heading && (
-                      <span className="rounded bg-slate-200 px-2 py-0.5 text-slate-700">
-                        {chunk.section_heading}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
-                    {showRaw && chunk.raw_text ? chunk.raw_text : chunk.text}
+              <div className="max-h-[590px] space-y-3 overflow-y-auto pr-1">
+                {filteredChunks.map((chunk) => {
+                  const textBody = showRaw && chunk.raw_text ? chunk.raw_text : chunk.text
+                  return (
+                    <div
+                      key={chunk.chunk_id}
+                      className="group rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 transition hover:border-indigo-200 hover:bg-white"
+                    >
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge tone="indigo">
+                            Chunk #{chunk.chunk_index + 1} • {chunk.page_locator}
+                          </Badge>
+                          {chunk.section_heading && (
+                            <Badge tone="neutral">{chunk.section_heading}</Badge>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyExcerpt(textBody)}
+                          aria-label="Copy chunk text"
+                          className="rounded-md p-1 text-slate-400 opacity-75 transition hover:bg-slate-100 hover:text-slate-700 group-hover:opacity-100"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <p className="text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
+                        {textBody}
+                      </p>
+                    </div>
+                  )
+                })}
+                {filteredChunks.length === 0 && (
+                  <p className="py-10 text-center text-xs text-slate-500">
+                    No indexed chunks match your filter.
                   </p>
-                </div>
-              ))}
-              {filteredChunks.length === 0 && (
-                <p className="py-8 text-center text-xs text-slate-500">
-                  No indexed chunks match your filter.
-                </p>
-              )}
-            </div>
-          </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

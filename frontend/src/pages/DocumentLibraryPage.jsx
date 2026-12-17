@@ -1,27 +1,46 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  Download,
   Eye,
   FileCheck2,
   FileText,
+  LayoutGrid,
+  List,
   MessageSquareText,
   RefreshCw,
-  Search,
   ShieldAlert,
   Trash2,
   UploadCloud,
 } from 'lucide-react'
 import { StatusBanner } from '../components/StatusBanner'
-import { documentsApi, extractErrorMessage } from '../services/api'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  ConfirmDialog,
+  EmptyState,
+  FileTypeBadge,
+  PageHeader,
+  SearchInput,
+  StatusBadge,
+  TableSkeleton,
+  Tabs,
+} from '../components/ui'
+import { useToast } from '../hooks/useToast'
+import { documentsApi, extractErrorMessage, triggerBlobDownload } from '../services/api'
 
 export function DocumentLibraryPage() {
+  const toast = useToast()
   const [documents, setDocuments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
-  const [deletingId, setDeletingId] = useState(null)
+  const [viewMode, setViewMode] = useState('table')
+  const [confirmDoc, setConfirmDoc] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   const loadDocuments = async () => {
     setLoading(true)
@@ -54,147 +73,247 @@ export function DocumentLibraryPage() {
     }
   }, [])
 
-  const handleDelete = async (doc) => {
-    if (
-      !window.confirm(
-        `Delete "${doc.filename}"? This removes its indexed chunks, stored analyses, comparisons, and generated PDF reports.`,
-      )
-    ) {
-      return
-    }
-    setDeletingId(doc.document_id)
+  const handleConfirmDelete = async () => {
+    if (!confirmDoc) return
+    setDeleting(true)
     setError('')
-    setSuccess('')
     try {
-      await documentsApi.delete(doc.document_id)
-      setDocuments((prev) => prev.filter((item) => item.document_id !== doc.document_id))
-      setSuccess(`Deleted "${doc.filename}" and all associated search indexes.`)
+      await documentsApi.delete(confirmDoc.document_id)
+      setDocuments((prev) => prev.filter((item) => item.document_id !== confirmDoc.document_id))
+      toast.success(`Removed "${confirmDoc.filename}" and all associated vector indexes.`)
+      setConfirmDoc(null)
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to delete document.'))
+      const msg = extractErrorMessage(err, 'Failed to delete document.')
+      setError(msg)
+      toast.error(msg)
     } finally {
-      setDeletingId(null)
+      setDeleting(false)
     }
   }
 
+  const handleDownload = async (doc) => {
+    try {
+      const blob = await documentsApi.fetchFileBlob(doc.document_id, { download: true })
+      triggerBlobDownload(blob, doc.filename)
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Unable to download document file.'))
+    }
+  }
+
+  const counts = {
+    all: documents.length,
+    pdf: documents.filter((d) => d.file_type === 'pdf').length,
+    docx: documents.filter((d) => d.file_type === 'docx').length,
+    txt: documents.filter((d) => d.file_type === 'txt').length,
+  }
+
   const filtered = documents.filter((doc) => {
+    const q = search.trim().toLowerCase()
     const matchesSearch =
-      !search.trim() ||
-      doc.filename.toLowerCase().includes(search.trim().toLowerCase()) ||
-      doc.document_id.toLowerCase().includes(search.trim().toLowerCase())
+      !q || doc.filename.toLowerCase().includes(q) || doc.document_id.toLowerCase().includes(q)
     const matchesType = typeFilter === 'all' || doc.file_type === typeFilter
     return matchesSearch && matchesType
   })
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Document Library</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Inspect, chat with, analyze, or delete your uploaded legal agreements.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={loadDocuments}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-          <Link
-            to="/upload"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-          >
-            <UploadCloud className="h-4 w-4" />
-            <span>Upload Document</span>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Document Library"
+        description="Inspect, query, analyze, download, or manage your uploaded contracts."
+        badge={<Badge tone="indigo">{documents.length} total</Badge>}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={RefreshCw}
+              loading={loading}
+              onClick={loadDocuments}
+            >
+              Refresh
+            </Button>
+            <Link to="/upload">
+              <Button variant="primary" size="sm" icon={UploadCloud}>
+                Upload Document
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
-      <StatusBanner type="success" message={success} onDismiss={() => setSuccess('')} />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-        <div className="relative min-w-[240px] flex-1">
-          <Search className="absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by filename or document ID…"
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-indigo-500 focus:outline-none"
-          />
-        </div>
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
-        >
-          <option value="all">All Formats</option>
-          <option value="pdf">PDF</option>
-          <option value="docx">DOCX</option>
-          <option value="txt">TXT</option>
-        </select>
-      </div>
+      {/* Filter Toolbar */}
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+            <SearchInput
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onClear={() => setSearch('')}
+              placeholder="Search filename or document ID…"
+              className="min-w-[220px] flex-1 sm:max-w-sm"
+            />
+            <Tabs
+              activeTab={typeFilter}
+              onChange={setTypeFilter}
+              tabs={[
+                { id: 'all', label: 'All', count: counts.all },
+                { id: 'pdf', label: 'PDF', count: counts.pdf },
+                { id: 'docx', label: 'DOCX', count: counts.docx },
+                { id: 'txt', label: 'TXT', count: counts.txt },
+              ]}
+            />
+          </div>
+
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-label="Table view"
+              className={`rounded-md p-1.5 transition ${
+                viewMode === 'table'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <List className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              aria-label="Card view"
+              className={`rounded-md p-1.5 transition ${
+                viewMode === 'cards'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+          </div>
+        </CardContent>
+      </Card>
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-          Loading document library…
-        </div>
+        <TableSkeleton rows={5} columns={5} />
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <FileText className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-3 text-sm font-medium text-slate-700">
-            {documents.length === 0
-              ? 'No documents uploaded yet.'
-              : 'No documents match your filter.'}
-          </p>
-          {documents.length === 0 && (
-            <Link
-              to="/upload"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              Upload Your First Contract
-            </Link>
-          )}
+        <EmptyState
+          icon={FileText}
+          title={documents.length === 0 ? 'No documents uploaded yet.' : 'No documents match your filter.'}
+          description={
+            documents.length === 0
+              ? 'Upload your first PDF, DOCX, or TXT contract to unlock AI Q&A, clause extraction, and risk screening.'
+              : 'Adjust your search query or selected document format tab.'
+          }
+          action={
+            documents.length === 0 && (
+              <Link to="/upload">
+                <Button variant="primary" size="sm" icon={UploadCloud}>
+                  Upload Your First Contract
+                </Button>
+              </Link>
+            )
+          }
+        />
+      ) : viewMode === 'cards' ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((doc) => (
+            <Card key={doc.document_id} hover className="flex flex-col justify-between p-5">
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <FileTypeBadge fileType={doc.file_type} />
+                  <StatusBadge status={doc.indexing_status || 'indexed'} />
+                </div>
+                <Link
+                  to={`/documents/${doc.document_id}`}
+                  className="mt-3 block truncate text-sm font-semibold text-slate-900 hover:text-indigo-600"
+                >
+                  {doc.filename}
+                </Link>
+                <p className="mt-1 font-mono text-[11px] text-slate-400">{doc.document_id}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
+                  <span>{doc.total_chunks} chunks</span>
+                  <span>•</span>
+                  <span>
+                    {doc.has_reliable_pagination ? `${doc.total_pages} pages` : 'Paragraph locators'}
+                  </span>
+                  <span>•</span>
+                  <span>{(doc.file_size_bytes / 1024).toFixed(1)} KB</span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+                <Link
+                  to={`/documents/${doc.document_id}`}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>View</span>
+                </Link>
+                <Link
+                  to={`/chat?doc=${doc.document_id}`}
+                  className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                >
+                  <MessageSquareText className="h-3.5 w-3.5" />
+                  <span>Chat</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleDownload(doc)}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  aria-label={`Download ${doc.filename}`}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDoc(doc)}
+                  className="ml-auto inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            </Card>
+          ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <thead className="bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-4 py-3">Document</th>
-                  <th className="px-4 py-3">Format</th>
+                  <th className="px-5 py-3">Document</th>
+                  <th className="px-4 py-3">Format &amp; Status</th>
                   <th className="px-4 py-3">Coverage</th>
                   <th className="px-4 py-3">Uploaded</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((doc) => (
-                  <tr key={doc.document_id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3.5">
+                  <tr key={doc.document_id} className="transition-colors hover:bg-slate-50/70">
+                    <td className="px-5 py-3.5">
                       <Link
                         to={`/documents/${doc.document_id}`}
                         className="font-semibold text-slate-900 hover:text-indigo-600"
                       >
                         {doc.filename}
                       </Link>
-                      <p className="text-xs text-slate-500">
-                        <code>{doc.document_id}</code> • {(doc.file_size_bytes / 1024).toFixed(1)} KB
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        <code className="font-mono text-[11px]">{doc.document_id}</code> •{' '}
+                        {(doc.file_size_bytes / 1024).toFixed(1)} KB
                       </p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 uppercase">
-                        {doc.file_type}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <FileTypeBadge fileType={doc.file_type} />
+                        <StatusBadge status={doc.indexing_status || 'indexed'} />
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-xs text-slate-600">
-                      <p>{doc.total_chunks} chunks</p>
+                      <p className="font-medium text-slate-800">{doc.total_chunks} chunks</p>
                       <p className="text-slate-500">
                         {doc.has_reliable_pagination
                           ? `${doc.total_pages} pages`
@@ -204,18 +323,18 @@ export function DocumentLibraryPage() {
                     <td className="px-4 py-3.5 text-xs text-slate-500">
                       {new Date(doc.created_at).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-3.5">
                       <div className="flex flex-wrap justify-end gap-1.5">
                         <Link
                           to={`/documents/${doc.document_id}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           <span>View</span>
                         </Link>
                         <Link
                           to={`/chat?doc=${doc.document_id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                          className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
                         >
                           <MessageSquareText className="h-3.5 w-3.5" />
                           <span>Chat</span>
@@ -236,9 +355,16 @@ export function DocumentLibraryPage() {
                         </Link>
                         <button
                           type="button"
-                          disabled={deletingId === doc.document_id}
-                          onClick={() => handleDelete(doc)}
-                          className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                          onClick={() => handleDownload(doc)}
+                          aria-label={`Download ${doc.filename}`}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDoc(doc)}
+                          className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           <span>Delete</span>
@@ -250,8 +376,22 @@ export function DocumentLibraryPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDoc)}
+        onClose={() => setConfirmDoc(null)}
+        onConfirm={handleConfirmDelete}
+        loading={deleting}
+        title="Delete document permanently?"
+        confirmLabel="Delete Document"
+        message={
+          confirmDoc
+            ? `Delete "${confirmDoc.filename}"? This removes its indexed Qdrant vectors, BM25 entries, stored analyses, contract comparisons, and associated PDF reports.`
+            : ''
+        }
+      />
     </div>
   )
 }

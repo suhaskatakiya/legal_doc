@@ -1,18 +1,44 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { FileCheck2, History, Play, RefreshCw, Trash2 } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import {
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  FileCheck2,
+  History,
+  Play,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react'
 import { LegalDisclaimer, StatusBanner } from '../components/StatusBanner'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  ConfirmDialog,
+  EmptyState,
+  PageHeader,
+  Select,
+  Skeleton,
+} from '../components/ui'
+import { useToast } from '../hooks/useToast'
 import { analysisApi, documentsApi, extractErrorMessage } from '../services/api'
 
 export function ClauseAnalysisPage() {
+  const toast = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   const [documents, setDocuments] = useState([])
   const [selectedDocId, setSelectedDocId] = useState(searchParams.get('doc') || '')
   const [clauseResult, setClauseResult] = useState(null)
   const [history, setHistory] = useState([])
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [collapsedEvidence, setCollapsedEvidence] = useState({})
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -61,6 +87,7 @@ export function ClauseAnalysisPage() {
 
   const handleSelectDoc = (docId) => {
     setSelectedDocId(docId)
+    setCategoryFilter('all')
     setSearchParams(docId ? { doc: docId } : {})
     loadForDoc(docId)
   }
@@ -81,23 +108,34 @@ export function ClauseAnalysisPage() {
           : 'Legal clause extraction complete.',
       )
     } catch (err) {
-      setError(extractErrorMessage(err, 'Clause extraction failed.'))
+      const msg = extractErrorMessage(err, 'Clause extraction failed.')
+      setError(msg)
+      toast.error(msg)
     } finally {
       setRunning(false)
     }
   }
 
-  const handleClearAnalysis = async () => {
-    if (!selectedDocId || !window.confirm('Clear stored analysis runs for this document?')) return
+  const handleConfirmClear = async () => {
+    if (!selectedDocId) return
+    setClearing(true)
     setError('')
     try {
       await analysisApi.deleteAnalysis(selectedDocId)
       setClauseResult(null)
       setHistory([])
+      setConfirmClearOpen(false)
       setSuccess('Stored analysis cleared.')
+      toast.success('Stored analysis cleared.')
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to clear stored analysis.'))
+    } finally {
+      setClearing(false)
     }
+  }
+
+  const toggleEvidence = (clauseId) => {
+    setCollapsedEvidence((prev) => ({ ...prev, [clauseId]: !prev[clauseId] }))
   }
 
   const clauses = clauseResult?.clauses || []
@@ -108,156 +146,220 @@ export function ClauseAnalysisPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Legal Clause Extraction
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Categorizes 10 core legal clause types with verified source quotes and page locators.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={selectedDocId}
-            onChange={(e) => handleSelectDoc(e.target.value)}
-            disabled={loading || documents.length === 0}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-          >
-            {documents.length === 0 ? (
-              <option value="">No documents available</option>
-            ) : (
-              documents.map((d) => (
-                <option key={d.document_id} value={d.document_id}>
-                  {d.filename}
-                </option>
-              ))
-            )}
-          </select>
-
-          <button
-            type="button"
-            disabled={!selectedDocId || running}
-            onClick={() => handleExtract(false)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-          >
-            <Play className="h-3.5 w-3.5" />
-            <span>{running ? 'Extracting…' : 'Extract Clauses'}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={!selectedDocId || running}
-            onClick={() => handleExtract(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${running ? 'animate-spin' : ''}`} />
-            <span>Re-run</span>
-          </button>
-
-          {clauseResult && (
-            <button
-              type="button"
-              onClick={handleClearAnalysis}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+      <PageHeader
+        title="Legal Clause Extraction"
+        description="Categorizes 10 core legal clause types with verified source quotes and page locators."
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Select
+              aria-label="Select contract document"
+              value={selectedDocId}
+              onChange={(e) => handleSelectDoc(e.target.value)}
+              disabled={loading || documents.length === 0}
+              className="min-w-[210px]"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Clear</span>
-            </button>
-          )}
-        </div>
-      </div>
+              {documents.length === 0 ? (
+                <option value="">No documents available</option>
+              ) : (
+                documents.map((d) => (
+                  <option key={d.document_id} value={d.document_id}>
+                    {d.filename}
+                  </option>
+                ))
+              )}
+            </Select>
+
+            <Button
+              variant="primary"
+              size="sm"
+              icon={Play}
+              loading={running}
+              disabled={!selectedDocId || running}
+              onClick={() => handleExtract(false)}
+            >
+              {running ? 'Extracting…' : 'Extract Clauses'}
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={RefreshCw}
+              disabled={!selectedDocId || running}
+              onClick={() => handleExtract(true)}
+            >
+              Re-run
+            </Button>
+
+            {clauseResult && (
+              <Button
+                variant="dangerSubtle"
+                size="sm"
+                icon={Trash2}
+                onClick={() => setConfirmClearOpen(true)}
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+        }
+      />
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
       <StatusBanner type="success" message={success} onDismiss={() => setSuccess('')} />
 
-      {!clauseResult ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <FileCheck2 className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-3 text-sm font-medium text-slate-700">
-            No clause extraction stored yet for the selected document.
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Click “Extract Clauses” to identify and categorize clauses with supporting citations.
-          </p>
+      {loading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-44 w-full" />
         </div>
+      ) : !clauseResult ? (
+        <EmptyState
+          icon={FileCheck2}
+          title="No clause extraction stored yet for the selected document."
+          description="Click “Extract Clauses” to identify and categorize clauses with verified source citations."
+          action={
+            selectedDocId && (
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Play}
+                loading={running}
+                onClick={() => handleExtract(false)}
+              >
+                Extract Clauses
+              </Button>
+            )
+          }
+        />
       ) : (
         <>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Categories Found ({clauseResult.categories_found?.length || 0}/10)
-                </h2>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {(clauseResult.categories_found || []).map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setCategoryFilter(categoryFilter === cat ? 'all' : cat)}
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                        categoryFilter === cat
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      }`}
-                    >
-                      {cat.replace('_', ' ')}
-                    </button>
-                  ))}
-                  {(clauseResult.categories_not_found || []).map((cat) => (
-                    <span
-                      key={cat}
-                      className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500 capitalize"
-                    >
-                      {cat.replace('_', ' ')} (not observed)
+          <Card>
+            <CardHeader
+              title={`Category Coverage (${clauseResult.categories_found?.length || 0}/10 Observed)`}
+              subtitle="Filter extracted clauses by category or review missing categories"
+              action={
+                <div className="flex flex-wrap items-center gap-3">
+                  {history.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                      <History className="h-3.5 w-3.5" />
+                      <span>{history.length} saved run(s)</span>
                     </span>
-                  ))}
+                  )}
+                  {selectedDocId && (
+                    <Link
+                      to={`/documents/${selectedDocId}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                    >
+                      <span>View Source Document</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  )}
                 </div>
-              </div>
-              {history.length > 0 && (
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                  <History className="h-4 w-4" />
-                  <span>{history.length} saved run(s)</span>
-                </div>
-              )}
-            </div>
-          </div>
+              }
+            />
+            <CardContent className="flex flex-wrap items-center gap-2 py-4">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter('all')}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  categoryFilter === 'all'
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                All Observed ({clauses.length})
+              </button>
+
+              {(clauseResult.categories_found || []).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(categoryFilter === cat ? 'all' : cat)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize transition ${
+                    categoryFilter === cat
+                      ? 'border-indigo-600 bg-indigo-600 text-white'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  }`}
+                >
+                  {cat.replace(/_/g, ' ')}
+                </button>
+              ))}
+
+              {(clauseResult.categories_not_found || []).map((cat) => (
+                <span
+                  key={cat}
+                  className="rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-xs text-slate-500 capitalize"
+                >
+                  {cat.replace(/_/g, ' ')} (not observed)
+                </span>
+              ))}
+            </CardContent>
+          </Card>
 
           <div className="space-y-4">
-            {visibleClauses.map((clause) => (
-              <div
-                key={clause.clause_id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 capitalize">
-                      {clause.category.replace('_', ' ')}
-                    </span>
-                    <h3 className="text-base font-semibold text-slate-900">{clause.title}</h3>
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">
-                    {clause.page_locator}
-                    {clause.section_heading ? ` • ${clause.section_heading}` : ''}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-slate-700">
-                  <strong className="text-slate-900">AI Summary:</strong> {clause.summary}
-                </p>
-                <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-                  <p className="mb-1 font-semibold text-slate-600 uppercase">
-                    Verified Source Excerpt [{clause.source_id}]
-                  </p>
-                  <p className="leading-relaxed italic">“{clause.supporting_text}”</p>
-                </div>
-              </div>
-            ))}
+            {visibleClauses.map((clause) => {
+              const isCollapsed = Boolean(collapsedEvidence[clause.clause_id])
+              return (
+                <Card key={clause.clause_id} className="overflow-hidden">
+                  <CardContent className="space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="indigo" className="capitalize">
+                          {clause.category.replace(/_/g, ' ')}
+                        </Badge>
+                        <h3 className="text-base font-semibold text-slate-900">{clause.title}</h3>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <span>
+                          {clause.page_locator}
+                          {clause.section_heading ? ` • ${clause.section_heading}` : ''}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-sm leading-relaxed text-slate-700">
+                      <strong className="font-semibold text-slate-900">AI Summary:</strong>{' '}
+                      {clause.summary}
+                    </p>
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/80">
+                      <button
+                        type="button"
+                        onClick={() => toggleEvidence(clause.clause_id)}
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[11px] font-semibold tracking-wider text-slate-600 uppercase"
+                      >
+                        <span>Verified Source Excerpt [{clause.source_id}]</span>
+                        {isCollapsed ? (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      {!isCollapsed && (
+                        <div className="border-t border-slate-200/80 bg-white/70 px-3.5 py-3 text-xs leading-relaxed text-slate-700 italic">
+                          “{clause.supporting_text}”
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
           </div>
 
           <LegalDisclaimer text={clauseResult.legal_disclaimer} />
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        onClose={() => setConfirmClearOpen(false)}
+        onConfirm={handleConfirmClear}
+        loading={clearing}
+        title="Clear stored analyses?"
+        confirmLabel="Clear Analysis"
+        message="Clear all stored clause extraction and risk screening runs for this document?"
+      />
     </div>
   )
 }

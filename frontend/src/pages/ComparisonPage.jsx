@@ -1,15 +1,29 @@
 import { useEffect, useState } from 'react'
-import { GitCompare, Play, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, GitCompare, Play, Trash2 } from 'lucide-react'
 import { LegalDisclaimer, StatusBanner } from '../components/StatusBanner'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  ConfirmDialog,
+  EmptyState,
+  PageHeader,
+  Select,
+  Skeleton,
+} from '../components/ui'
+import { useToast } from '../hooks/useToast'
 import { comparisonsApi, documentsApi, extractErrorMessage } from '../services/api'
 
-const CHANGE_BADGE = {
-  added: 'bg-emerald-100 text-emerald-800',
-  removed: 'bg-rose-100 text-rose-800',
-  modified: 'bg-amber-100 text-amber-800',
+const CHANGE_TONE = {
+  added: 'emerald',
+  removed: 'rose',
+  modified: 'amber',
 }
 
 export function ComparisonPage() {
+  const toast = useToast()
   const [documents, setDocuments] = useState([])
   const [comparisons, setComparisons] = useState([])
   const [docAId, setDocAId] = useState('')
@@ -17,6 +31,8 @@ export function ComparisonPage() {
   const [activeCmp, setActiveCmp] = useState(null)
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
+  const [confirmCmp, setConfirmCmp] = useState(null)
+  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -50,6 +66,11 @@ export function ComparisonPage() {
     }
   }, [])
 
+  const handleSwap = () => {
+    setDocAId(docBId)
+    setDocBId(docAId)
+  }
+
   const handleCompare = async (e) => {
     e.preventDefault()
     if (!docAId || !docBId) {
@@ -72,223 +93,289 @@ export function ComparisonPage() {
       setComparisons((prev) => [created, ...prev])
       setSuccess('Contract comparison completed with side-by-side verified evidence.')
     } catch (err) {
-      setError(extractErrorMessage(err, 'Contract comparison failed.'))
+      const msg = extractErrorMessage(err, 'Contract comparison failed.')
+      setError(msg)
+      toast.error(msg)
     } finally {
       setRunning(false)
     }
   }
 
-  const handleDelete = async (cmpId) => {
-    if (!window.confirm('Delete this saved comparison?')) return
+  const handleConfirmDelete = async () => {
+    if (!confirmCmp) return
+    setDeleting(true)
     setError('')
     try {
-      await comparisonsApi.delete(cmpId)
-      const remaining = comparisons.filter((c) => c.comparison_id !== cmpId)
+      await comparisonsApi.delete(confirmCmp.comparison_id)
+      const remaining = comparisons.filter((c) => c.comparison_id !== confirmCmp.comparison_id)
       setComparisons(remaining)
-      if (activeCmp?.comparison_id === cmpId) {
+      if (activeCmp?.comparison_id === confirmCmp.comparison_id) {
         setActiveCmp(remaining[0] || null)
       }
+      setConfirmCmp(null)
       setSuccess('Comparison deleted.')
+      toast.success('Comparison deleted.')
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to delete comparison.'))
+    } finally {
+      setDeleting(false)
     }
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Contract Comparison</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Compare two contracts side-by-side. Observed text differences are separated from AI
-          interpretation.
-        </p>
-      </div>
+      <PageHeader
+        title="Contract Comparison"
+        description="Compare two contract drafts side-by-side while strictly separating observed differences from AI interpretation."
+      />
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
       <StatusBanner type="success" message={success} onDismiss={() => setSuccess('')} />
 
-      <form
-        onSubmit={handleCompare}
-        className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:grid-cols-3 sm:items-end"
-      >
-        <div>
-          <label className="block text-xs font-semibold text-slate-700">Contract A (Baseline)</label>
-          <select
-            value={docAId}
-            onChange={(e) => setDocAId(e.target.value)}
-            disabled={loading}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+      <Card>
+        <CardContent>
+          <form
+            onSubmit={handleCompare}
+            className="grid gap-4 md:grid-cols-[1fr_auto_1fr_auto] md:items-end"
           >
-            <option value="">Select Contract A…</option>
-            {documents.map((d) => (
-              <option key={d.document_id} value={d.document_id}>
-                {d.filename}
-              </option>
-            ))}
-          </select>
-        </div>
+            <Select
+              id="cmp-doc-a"
+              label="Contract A (Baseline)"
+              value={docAId}
+              onChange={(e) => setDocAId(e.target.value)}
+              disabled={loading}
+            >
+              <option value="">Select Contract A…</option>
+              {documents.map((d) => (
+                <option key={d.document_id} value={d.document_id}>
+                  {d.filename}
+                </option>
+              ))}
+            </Select>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-700">Contract B (Revised)</label>
-          <select
-            value={docBId}
-            onChange={(e) => setDocBId(e.target.value)}
-            disabled={loading}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-          >
-            <option value="">Select Contract B…</option>
-            {documents.map((d) => (
-              <option key={d.document_id} value={d.document_id}>
-                {d.filename}
-              </option>
-            ))}
-          </select>
-        </div>
+            <div className="flex justify-center pb-0.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={ArrowLeftRight}
+                onClick={handleSwap}
+                disabled={!docAId || !docBId}
+                aria-label="Swap Contract A and Contract B"
+              >
+                Swap
+              </Button>
+            </div>
 
-        <button
-          type="submit"
-          disabled={running || documents.length < 2}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Play className="h-4 w-4" />
-          <span>{running ? 'Comparing…' : 'Compare Contracts'}</span>
-        </button>
-      </form>
+            <Select
+              id="cmp-doc-b"
+              label="Contract B (Revised)"
+              value={docBId}
+              onChange={(e) => setDocBId(e.target.value)}
+              disabled={loading}
+            >
+              <option value="">Select Contract B…</option>
+              {documents.map((d) => (
+                <option key={d.document_id} value={d.document_id}>
+                  {d.filename}
+                </option>
+              ))}
+            </Select>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              loading={running}
+              disabled={running || documents.length < 2}
+              icon={Play}
+            >
+              {running ? 'Comparing…' : 'Compare Contracts'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Saved Comparisons sidebar */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-4">
-          <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-600 uppercase">
-            Saved Comparisons ({comparisons.length})
-          </h2>
-          {comparisons.length === 0 ? (
-            <p className="text-xs text-slate-500">No comparisons run yet.</p>
-          ) : (
-            <ul className="space-y-2">
-              {comparisons.map((cmp) => (
-                <li
-                  key={cmp.comparison_id}
-                  className={`flex items-center justify-between gap-2 rounded-lg border p-3 text-xs ${
-                    activeCmp?.comparison_id === cmp.comparison_id
-                      ? 'border-indigo-300 bg-indigo-50'
-                      : 'border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveCmp(cmp)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <p className="truncate font-semibold text-slate-900">
-                      {cmp.document_a_filename} ↔ {cmp.document_b_filename}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
-                      +{cmp.added_count} added • -{cmp.removed_count} removed • ~
-                      {cmp.modified_count} modified
-                    </p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(cmp.comparison_id)}
-                    className="rounded p-1 text-slate-400 hover:text-rose-600"
-                    aria-label="Delete comparison"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* Active Side-by-Side Detail */}
-        <div className="space-y-4 lg:col-span-8">
-          {!activeCmp ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <GitCompare className="mx-auto h-8 w-8 text-slate-400" />
-              <p className="mt-3 text-sm font-medium text-slate-700">
-                Select two documents above to run a side-by-side comparison.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-bold text-slate-900">
-                    {activeCmp.document_a_filename} vs. {activeCmp.document_b_filename}
-                  </h2>
-                  <div className="flex gap-2 text-xs font-semibold">
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">
-                      Added: {activeCmp.added_count}
-                    </span>
-                    <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-800">
-                      Removed: {activeCmp.removed_count}
-                    </span>
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">
-                      Modified: {activeCmp.modified_count}
-                    </span>
-                  </div>
-                </div>
-                <p className="mt-3 text-sm text-slate-700">{activeCmp.summary}</p>
+        <Card className="h-fit lg:col-span-4">
+          <CardHeader title={`Saved Comparisons (${comparisons.length})`} />
+          <CardContent className="p-3.5">
+            {loading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-14" />
+                <Skeleton className="h-14" />
               </div>
-
-              {(activeCmp.differences || []).map((diff) => (
-                <div
-                  key={diff.diff_id}
-                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase ${
-                        CHANGE_BADGE[diff.change_type] || 'bg-slate-100 text-slate-700'
+            ) : comparisons.length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-500">No comparisons run yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {comparisons.map((cmp) => {
+                  const isActive = activeCmp?.comparison_id === cmp.comparison_id
+                  return (
+                    <li
+                      key={cmp.comparison_id}
+                      className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-xs transition ${
+                        isActive
+                          ? 'border-indigo-300 bg-indigo-50/80'
+                          : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
-                      {diff.change_type}
-                    </span>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 capitalize">
-                      {diff.focus_area.replace(/_/g, ' ')}
-                    </span>
-                    <h3 className="text-sm font-bold text-slate-900">{diff.title}</h3>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveCmp(cmp)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <p className="truncate font-semibold text-slate-900">
+                          {cmp.document_a_filename} ↔ {cmp.document_b_filename}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          +{cmp.added_count} added • -{cmp.removed_count} removed • ~
+                          {cmp.modified_count} modified
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmCmp(cmp)}
+                        className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-rose-600"
+                        aria-label="Delete comparison"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
 
-                  <div className="mt-3 space-y-2 text-sm">
-                    <p className="text-slate-800">
-                      <strong>Observed Difference:</strong> {diff.observed_difference}
-                    </p>
-                    <p className="text-indigo-900">
-                      <strong>AI Interpretation (Not Legal Advice):</strong> {diff.ai_interpretation}
-                    </p>
-                  </div>
+        {/* Active Side-by-Side Detail */}
+        <div className="space-y-5 lg:col-span-8">
+          {!activeCmp ? (
+            <EmptyState
+              icon={GitCompare}
+              title="Select two contracts to compare"
+              description="Compare baseline and revised documents to review clause additions, removals, modifications, and dual source evidence."
+            />
+          ) : (
+            <>
+              <Card>
+                <CardHeader
+                  title={`${activeCmp.document_a_filename} vs. ${activeCmp.document_b_filename}`}
+                  action={
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge tone="emerald">Added: {activeCmp.added_count}</Badge>
+                      <Badge tone="rose">Removed: {activeCmp.removed_count}</Badge>
+                      <Badge tone="amber">Modified: {activeCmp.modified_count}</Badge>
+                    </div>
+                  }
+                />
+                <CardContent className="space-y-4">
+                  <p className="text-sm leading-relaxed text-slate-700">{activeCmp.summary}</p>
 
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-                      <p className="mb-1 font-semibold text-slate-700">
-                        Contract A Evidence{' '}
-                        {diff.contract_a_evidence
-                          ? `[${diff.contract_a_evidence.source_id}] • ${diff.contract_a_evidence.page_locator}`
-                          : '(Not present in A)'}
-                      </p>
-                      <p className="italic text-slate-600">
-                        {diff.contract_a_evidence?.supporting_text ||
-                          diff.contract_a_text ||
-                          'No matching clause excerpt in Contract A.'}
-                      </p>
+                  {(activeCmp.differences || []).length > 0 && (
+                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                      <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                        <thead className="bg-slate-50/80 font-semibold text-slate-500 uppercase">
+                          <tr>
+                            <th className="px-3.5 py-2.5">Clause / Change</th>
+                            <th className="px-3.5 py-2.5">Status</th>
+                            <th className="px-3.5 py-2.5">Area</th>
+                            <th className="px-3.5 py-2.5">Evidence Refs</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {activeCmp.differences.map((d) => (
+                            <tr key={d.diff_id}>
+                              <td className="px-3.5 py-2 font-medium text-slate-900">{d.title}</td>
+                              <td className="px-3.5 py-2">
+                                <Badge tone={CHANGE_TONE[d.change_type] || 'neutral'} className="uppercase">
+                                  {d.change_type}
+                                </Badge>
+                              </td>
+                              <td className="px-3.5 py-2 text-slate-600 capitalize">
+                                {d.focus_area.replace(/_/g, ' ')}
+                              </td>
+                              <td className="px-3.5 py-2 font-mono text-[11px] text-slate-500">
+                                {d.contract_a_evidence?.page_locator || '—'} /{' '}
+                                {d.contract_b_evidence?.page_locator || '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-                      <p className="mb-1 font-semibold text-slate-700">
-                        Contract B Evidence{' '}
-                        {diff.contract_b_evidence
-                          ? `[${diff.contract_b_evidence.source_id}] • ${diff.contract_b_evidence.page_locator}`
-                          : '(Not present in B)'}
-                      </p>
-                      <p className="italic text-slate-600">
-                        {diff.contract_b_evidence?.supporting_text ||
-                          diff.contract_b_text ||
-                          'No matching clause excerpt in Contract B.'}
-                      </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {(activeCmp.differences || []).map((diff) => (
+                <Card key={diff.diff_id}>
+                  <CardContent className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone={CHANGE_TONE[diff.change_type] || 'neutral'} className="uppercase">
+                        {diff.change_type}
+                      </Badge>
+                      <Badge tone="neutral" className="capitalize">
+                        {diff.focus_area.replace(/_/g, ' ')}
+                      </Badge>
+                      <h3 className="text-sm font-bold text-slate-900">{diff.title}</h3>
                     </div>
-                  </div>
-                </div>
+
+                    <div className="space-y-2.5 text-sm">
+                      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                        <p className="text-slate-800">
+                          <strong className="font-semibold text-slate-900">
+                            Observed Difference:
+                          </strong>{' '}
+                          {diff.observed_difference}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3.5">
+                        <p className="text-indigo-950">
+                          <strong className="font-semibold text-indigo-900">
+                            AI Interpretation (Not Legal Advice):
+                          </strong>{' '}
+                          {diff.ai_interpretation}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
+                        <p className="mb-1.5 font-semibold text-slate-800">
+                          Contract A Evidence{' '}
+                          <span className="font-normal text-slate-500">
+                            {diff.contract_a_evidence
+                              ? `[${diff.contract_a_evidence.source_id}] • ${diff.contract_a_evidence.page_locator}`
+                              : '(Not present in A)'}
+                          </span>
+                        </p>
+                        <p className="leading-relaxed text-slate-600 italic">
+                          {diff.contract_a_evidence?.supporting_text ||
+                            diff.contract_a_text ||
+                            'No matching clause excerpt in Contract A.'}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
+                        <p className="mb-1.5 font-semibold text-slate-800">
+                          Contract B Evidence{' '}
+                          <span className="font-normal text-slate-500">
+                            {diff.contract_b_evidence
+                              ? `[${diff.contract_b_evidence.source_id}] • ${diff.contract_b_evidence.page_locator}`
+                              : '(Not present in B)'}
+                          </span>
+                        </p>
+                        <p className="leading-relaxed text-slate-600 italic">
+                          {diff.contract_b_evidence?.supporting_text ||
+                            diff.contract_b_text ||
+                            'No matching clause excerpt in Contract B.'}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
 
               <LegalDisclaimer text={activeCmp.legal_disclaimer} />
@@ -296,6 +383,20 @@ export function ComparisonPage() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmCmp)}
+        onClose={() => setConfirmCmp(null)}
+        onConfirm={handleConfirmDelete}
+        loading={deleting}
+        title="Delete saved comparison?"
+        confirmLabel="Delete Comparison"
+        message={
+          confirmCmp
+            ? `Delete comparison "${confirmCmp.document_a_filename} ↔ ${confirmCmp.document_b_filename}" permanently?`
+            : ''
+        }
+      />
     </div>
   )
 }

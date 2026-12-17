@@ -1,25 +1,25 @@
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Info, ShieldAlert, X, XCircle } from 'lucide-react'
 
 const STYLES = {
   error: {
-    box: 'border-rose-200 bg-rose-50 text-rose-900',
+    box: 'border-rose-200 bg-rose-50/90 text-rose-950',
     icon: XCircle,
     iconColor: 'text-rose-600',
   },
   success: {
-    box: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+    box: 'border-emerald-200 bg-emerald-50/90 text-emerald-950',
     icon: CheckCircle2,
     iconColor: 'text-emerald-600',
   },
   warning: {
-    box: 'border-amber-200 bg-amber-50 text-amber-900',
+    box: 'border-amber-200 bg-amber-50/90 text-amber-950',
     icon: AlertTriangle,
     iconColor: 'text-amber-600',
   },
   info: {
-    box: 'border-sky-200 bg-sky-50 text-sky-900',
+    box: 'border-indigo-200 bg-indigo-50/80 text-indigo-950',
     icon: Info,
-    iconColor: 'text-sky-600',
+    iconColor: 'text-indigo-600',
   },
 }
 
@@ -31,20 +31,20 @@ export function StatusBanner({ type = 'info', message, onDismiss, className = ''
   return (
     <div
       role="alert"
-      className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${cfg.box} ${className}`}
+      className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xs animate-fade-slide-up ${cfg.box} ${className}`}
     >
       <div className="flex items-start gap-2.5">
         <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.iconColor}`} />
-        <p className="leading-relaxed">{message}</p>
+        <p className="text-xs font-medium leading-relaxed sm:text-sm">{message}</p>
       </div>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
-          className="rounded p-0.5 opacity-70 hover:opacity-100"
+          className="rounded-md p-1 opacity-65 transition hover:bg-black/5 hover:opacity-100"
           aria-label="Dismiss message"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5" />
         </button>
       )}
     </div>
@@ -54,11 +54,16 @@ export function StatusBanner({ type = 'info', message, onDismiss, className = ''
 export function LegalDisclaimer({ text }) {
   const defaultText =
     text ||
-    'AI Legal Document Analyzer provides informational screening with verifiable source excerpts only. It does not constitute legal advice or replace review by a qualified attorney.'
+    'LexGuard AI performs informational document screening with verifiable source excerpts only. Outputs do not constitute legal advice or replace review by a qualified attorney.'
   return (
-    <div className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-100/80 px-4 py-3 text-xs text-slate-600">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-      <p>{defaultText}</p>
+    <div className="flex items-start gap-3 rounded-xl border border-slate-200/90 bg-slate-100/75 px-4 py-3 text-xs text-slate-600">
+      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-700">
+        <ShieldAlert className="h-3.5 w-3.5" />
+      </div>
+      <p className="leading-relaxed">
+        <span className="font-semibold text-slate-800">Informational Notice: </span>
+        {defaultText}
+      </p>
     </div>
   )
 }

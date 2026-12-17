@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
+import { Scale } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 export function ProtectedRoute({ children }) {
@@ -7,10 +8,15 @@ export function ProtectedRoute({ children }) {
 
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-          <span className="text-sm font-medium text-slate-700">Verifying session…</span>
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <Scale className="h-4 w-4 animate-pulse" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Verifying workspace session</p>
+            <p className="text-xs text-slate-500">Checking credentials and permissions…</p>
+          </div>
         </div>
       </div>
     )
