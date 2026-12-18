@@ -14,98 +14,27 @@
 ```
 Error: expect(locator).toBeVisible() failed
 
-Locator: getByText('Does it apply equally?')
+Locator: getByText(/30 days/i).first()
 Expected: visible
-Timeout: 5000ms
+Timeout: 15000ms
 Error: element(s) not found
 
 Call log:
-  - Expect "toBeVisible" getByText('Does it apply equally?') with timeout 5000ms
-  - waiting for getByText('Does it apply equally?')
+  - Expect "toBeVisible" getByText(/30 days/i).first() with timeout 15000ms
+  - waiting for getByText(/30 days/i).first()
 
-```
-
-```yaml
-- complementary:
-  - link "Legal Assistance AI Gemini Legal Workspace":
-    - /url: /dashboard
-    - paragraph: Legal Assistance AI
-    - paragraph: Gemini Legal Workspace
-  - button "Collapse sidebar"
-  - link "New chat":
-    - /url: /chat
-  - navigation:
-    - paragraph: Overview
-    - link "Dashboard":
-      - /url: /dashboard
-    - link "Upload Document":
-      - /url: /upload
-    - link "Document Library":
-      - /url: /documents
-    - link "Processing Jobs":
-      - /url: /jobs
-    - paragraph: Legal Intelligence
-    - link "AI Document Chat":
-      - /url: /chat
-    - link "Clause Analysis":
-      - /url: /analysis/clauses
-    - link "Risk Analysis":
-      - /url: /analysis/risks
-    - link "Contract Comparison":
-      - /url: /comparisons
-    - link "PDF Reports":
-      - /url: /reports
-    - paragraph: Workspace
-    - link "Settings & Profile":
-      - /url: /settings
-  - text: AC
-  - paragraph: Alice Counsel
-  - paragraph: alice.e2e.1797607887211@lawfirm.com
-  - button "Sign Out"
-- banner:
-  - paragraph: AI Document Chat
-  - paragraph: Evidence-Grounded Legal Review • Not Legal Advice
-  - link "Quick Upload":
-    - /url: /upload
-  - text: alice.e2e.1797607887211@lawfirm.com
-- main:
-  - heading "AI Document Chat" [level=1]
-  - paragraph: Conversational Q&A grounded strictly in retrieved legal document excerpts.
-  - button "New Conversation"
-  - heading "Document Scope (All)" [level=2]
-  - checkbox "service_agreement.txt"
-  - text: service_agreement.txt
-  - checkbox "employment.pdf"
-  - text: employment.pdf
-  - heading "Conversations (1)" [level=2]
-  - list:
-    - listitem:
-      - button "What is the termination notice? 2 messages":
-        - paragraph: What is the termination notice?
-        - paragraph: 2 messages
-      - button "Rename conversation"
-      - button "Delete conversation"
-  - heading "What is the termination notice?" [level=2]
-  - paragraph: All indexed documents (2)
-  - text: Citations Required
-  - paragraph: What is the termination notice?
-  - paragraph: Based on the uploaded document, termination requires 30 days notice [S1].
-  - paragraph: Verified Sources (1)
-  - link "[S1] employment.pdf • Page 2":
-    - /url: /documents/6d2631d2d68ee27f
-    - strong: "[S1]"
-    - text: employment.pdf • Page 2
-  - button "Show 5 supporting excerpt(s)"
-  - text: Retrieving evidence chunks and verifying citations…
-  - textbox "Ask a question about your selected contracts…": Does it apply equally?
-  - button "Thinking…" [disabled]
-  - text: "Scope: All indexed documents (2) Grounded in uploaded chunks only"
-  - paragraph: "Informational Notice: Legal Assistance AI performs informational document screening with verifiable source excerpts only. Outputs do not constitute legal advice or replace review by a qualified attorney."
 ```
 
 # Test source
 
 ```ts
+  15  | 
+  16  | test('full redesigned workflow, UI interactions, mobile responsiveness, and two-user isolation', async ({
+  17  |   page,
+  18  | }, testInfo) => {
+  19  |   const consoleErrors = []
+  20  |   page.on('console', (msg) => {
+  21  |     if (msg.type() === 'error') {
   22  |       const text = msg.text()
   23  |       if (!text.includes('401')) consoleErrors.push(text)
   24  |     }
@@ -199,15 +128,15 @@ Call log:
   112 |     'What is the termination notice?',
   113 |   )
   114 |   await page.getByRole('button', { name: 'Ask' }).click()
-  115 |   await expect(page.getByText(/30 days/i).first()).toBeVisible()
+> 115 |   await expect(page.getByText(/30 days/i).first()).toBeVisible()
+      |                                                    ^ Error: expect(locator).toBeVisible() failed
   116 |   await expect(page.getByText(/Verified Sources/)).toBeVisible()
   117 | 
   118 |   await page.getByPlaceholder('Ask a question about your selected contracts…').fill(
   119 |     'Does it apply equally?',
   120 |   )
   121 |   await page.getByRole('button', { name: 'Ask' }).click()
-> 122 |   await expect(page.getByText('Does it apply equally?')).toBeVisible()
-      |                                                          ^ Error: expect(locator).toBeVisible() failed
+  122 |   await expect(page.getByText('Does it apply equally?')).toBeVisible()
   123 |   await maybeShot(page, '04-chat')
   124 | 
   125 |   await page.getByLabel('Rename conversation').first().click()
