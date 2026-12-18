@@ -34,61 +34,62 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#f8fafc] lg:grid-cols-12">
-      {/* Left branding panel */}
-      <aside className="hidden flex-col justify-between bg-[#0b1120] p-10 text-slate-100 lg:col-span-5 lg:flex">
+    <div className="grid min-h-screen bg-[#f8fafd] lg:grid-cols-12">
+      {/* Left Gemini studio panel */}
+      <aside className="hidden flex-col justify-between border-r border-[#e1e6ef] bg-[#f0f4f9] p-10 text-[#1f1f1f] lg:col-span-5 lg:flex">
         <Link to="/" className="flex items-center gap-2.5">
           <BrandMark size="md" />
-          <span className="text-base font-bold tracking-tight text-white">Legal Assistance AI</span>
+          <span className="text-[17px] font-bold tracking-tight text-[#1f1f1f]">Legal Assistance AI</span>
         </Link>
 
         <div className="max-w-md space-y-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-300">
-            <Lock className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#d3e3fd] bg-white px-3.5 py-1.5 text-[13.5px] font-semibold text-[#0b57d0]">
+            <Lock className="h-4 w-4" />
             <span>Private Legal Workspace</span>
           </div>
-          <h2 className="text-3xl font-bold tracking-tight text-white">
-            Verifiable contract intelligence, isolated per user.
+          <h2 className="text-[32px] leading-tight font-bold tracking-tight text-[#1f1f1f]">
+            Verifiable contract intelligence,{' '}
+            <span className="gemini-gradient-text">isolated per user.</span>
           </h2>
-          <p className="text-sm leading-relaxed text-slate-300">
+          <p className="text-[15.5px] leading-relaxed text-[#444746]">
             Access your uploaded PDF, DOCX, and TXT agreements, multi-turn Q&amp;A history,
             clause extractions, risk screenings, and exported PDF reports.
           </p>
-          <ul className="space-y-3 pt-2 text-xs text-slate-300">
-            <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <ul className="space-y-3.5 pt-2 text-[14.5px] text-[#444746]">
+            <li className="flex items-center gap-3">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               <span>Hybrid vector + BM25 search with Cross-Encoder reranking</span>
             </li>
-            <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <li className="flex items-center gap-3">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               <span>Every claim grounded to validated chunk &amp; page citations</span>
             </li>
-            <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <li className="flex items-center gap-3">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               <span>Per-user SQL &amp; Qdrant filtering enforced server-side</span>
             </li>
           </ul>
         </div>
 
-        <p className="flex items-center gap-2 text-xs text-slate-400">
-          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+        <p className="flex items-center gap-2 text-[13.5px] text-[#5f6368]">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" />
           <span>Informational legal screening only • Not legal advice</span>
         </p>
       </aside>
 
       {/* Right auth form */}
-      <div className="flex flex-col justify-center px-4 py-12 sm:px-6 lg:col-span-7 lg:px-12">
+      <div className="flex flex-col justify-center bg-white px-4 py-12 sm:px-6 lg:col-span-7 lg:px-12">
         <div className="mx-auto w-full max-w-md">
           <Link to="/" className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
             <BrandMark size="md" />
-            <span className="text-lg font-bold text-slate-900">Legal Assistance AI</span>
+            <span className="text-lg font-bold text-[#1f1f1f]">Legal Assistance AI</span>
           </Link>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <div className="rounded-3xl border border-[#e1e6ef] bg-white p-8 shadow-[var(--shadow-card)] sm:p-9">
+            <h1 className="text-[28px] font-bold tracking-tight text-[#1f1f1f]">
               Sign in to your workspace
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1.5 text-[15.5px] text-[#5f6368]">
               Enter your credentials to inspect documents and run analyses.
             </p>
 
@@ -131,9 +132,9 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+            <p className="mt-6 border-t border-slate-100 pt-5 text-center text-[15px] text-slate-600">
               New to Legal Assistance AI?{' '}
-              <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              <Link to="/register" className="font-semibold text-[#0b57d0] hover:underline">
                 Create an account
               </Link>
             </p>

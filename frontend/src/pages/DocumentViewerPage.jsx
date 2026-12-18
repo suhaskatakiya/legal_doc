@@ -116,9 +116,9 @@ export function DocumentViewerPage() {
         backLink={
           <Link
             to="/documents"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#0b57d0] hover:underline"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back to Document Library</span>
           </Link>
         }
@@ -187,18 +187,18 @@ export function DocumentViewerPage() {
                   className="h-[640px] w-full rounded-lg border border-slate-200 bg-slate-50"
                 />
               ) : textPreview ? (
-                <pre className="h-[640px] overflow-auto rounded-lg border border-slate-200 bg-slate-50/80 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
+                <pre className="h-[640px] overflow-auto rounded-lg border border-slate-200 bg-slate-50/80 p-5 font-mono text-[14px] leading-relaxed whitespace-pre-wrap text-slate-800">
                   {textPreview}
                 </pre>
               ) : (
                 <div className="flex h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-500 shadow-2xs ring-1 ring-slate-200">
-                    <FileText className="h-5 w-5" />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-500 shadow-2xs ring-1 ring-slate-200">
+                    <FileText className="h-6 w-6" />
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-slate-800">
+                  <p className="mt-3 text-[16.5px] font-semibold text-slate-800">
                     Inline binary preview is not available for DOCX files.
                   </p>
-                  <p className="mt-1 max-w-xs text-xs text-slate-500">
+                  <p className="mt-1.5 max-w-sm text-[14.5px] text-slate-500">
                     Inspect extracted paragraphs in the indexed chunks panel or download the
                     original document.
                   </p>
@@ -222,12 +222,12 @@ export function DocumentViewerPage() {
               title={`Indexed Chunks (${filteredChunks.length})`}
               subtitle="Legal-aware segments preserved for citation matching"
               action={
-                <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
+                <label className="flex cursor-pointer items-center gap-2 text-[14px] font-medium text-slate-600">
                   <input
                     type="checkbox"
                     checked={showRaw}
                     onChange={(e) => setShowRaw(e.target.checked)}
-                    className="rounded border-slate-300 text-indigo-600"
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                   />
                   <span>Show raw source text</span>
                 </label>
@@ -248,10 +248,10 @@ export function DocumentViewerPage() {
                   return (
                     <div
                       key={chunk.chunk_id}
-                      className="group rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 transition hover:border-indigo-200 hover:bg-white"
+                      className="group rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] p-4 transition hover:border-[#c2d4f8] hover:bg-white"
                     >
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Badge tone="indigo">
                             Chunk #{chunk.chunk_index + 1} • {chunk.page_locator}
                           </Badge>
@@ -263,19 +263,19 @@ export function DocumentViewerPage() {
                           type="button"
                           onClick={() => handleCopyExcerpt(textBody)}
                           aria-label="Copy chunk text"
-                          className="rounded-md p-1 text-slate-400 opacity-75 transition hover:bg-slate-100 hover:text-slate-700 group-hover:opacity-100"
+                          className="rounded-md p-1.5 text-slate-400 opacity-75 transition hover:bg-slate-100 hover:text-slate-700 group-hover:opacity-100"
                         >
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-4 w-4" />
                         </button>
                       </div>
-                      <p className="text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
+                      <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-slate-800">
                         {textBody}
                       </p>
                     </div>
                   )
                 })}
                 {filteredChunks.length === 0 && (
-                  <p className="py-10 text-center text-xs text-slate-500">
+                  <p className="py-10 text-center text-[15px] text-slate-500">
                     No indexed chunks match your filter.
                   </p>
                 )}

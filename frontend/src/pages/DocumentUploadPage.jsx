@@ -132,29 +132,29 @@ export function DocumentUploadPage() {
                   }}
                   onDragLeave={() => setDragActive(false)}
                   onDrop={handleDrop}
-                  className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition-all duration-150 ${
+                  className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed px-6 py-12 text-center transition-all duration-150 ${
                     dragActive
-                      ? 'border-indigo-500 bg-indigo-50/70'
-                      : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-slate-50'
+                      ? 'border-[#0b57d0] bg-[#e8f0fe]/70'
+                      : 'border-[#dde3ea] bg-[#f8fafd] hover:border-[#c2d4f8] hover:bg-[#f0f4f9]/70'
                   }`}
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-xs ring-1 ring-slate-200">
-                    <UploadCloud className="h-6 w-6" />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#0b57d0] shadow-2xs ring-1 ring-[#dde3ea]">
+                    <UploadCloud className="h-7 w-7" />
                   </div>
-                  <p className="mt-4 text-sm font-semibold text-slate-900">
+                  <p className="mt-4 text-[17px] font-semibold text-[#1f1f1f]">
                     Drag and drop a contract here, or browse from your device
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1.5 text-[14.5px] text-[#5f6368]">
                     Maximum file size: 25 MB • Strict validation and isolated user indexing
                   </p>
 
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="mt-4 flex items-center gap-2.5">
                     <FileTypeBadge fileType="pdf" />
                     <FileTypeBadge fileType="docx" />
                     <FileTypeBadge fileType="txt" />
                   </div>
 
-                  <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50">
+                  <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#dde3ea] bg-white px-5 py-2.5 text-[14.5px] font-semibold text-[#1f1f1f] shadow-2xs transition hover:border-[#c2d4f8] hover:bg-[#f0f4f9]">
                     <span>Select File</span>
                     <input
                       ref={fileInputRef}
@@ -167,12 +167,12 @@ export function DocumentUploadPage() {
                 </div>
 
                 {file && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-indigo-200/80 bg-indigo-50/60 px-4 py-3">
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#d3e3fd] bg-[#e8f0fe]/60 px-4 py-3.5">
                     <div className="flex min-w-0 items-center gap-3">
                       <FileTypeBadge fileType={pickedExt} />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900">{file.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="truncate text-[15.5px] font-semibold text-slate-900">{file.name}</p>
+                        <p className="text-[13.5px] text-slate-500">
                           {(file.size / 1024).toFixed(1)} KB • Ready to ingest
                         </p>
                       </div>
@@ -191,7 +191,7 @@ export function DocumentUploadPage() {
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
-                  <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-700">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-[14.5px] font-medium text-slate-700">
                     <input
                       type="checkbox"
                       checked={replaceExisting}
@@ -215,7 +215,7 @@ export function DocumentUploadPage() {
 
                 {uploading && (
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-700">
+                    <div className="mb-2 flex items-center justify-between text-[14px] font-medium text-slate-700">
                       <span>
                         {progress < 50
                           ? 'Uploading and validating document…'
@@ -227,7 +227,7 @@ export function DocumentUploadPage() {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                       <div
-                        className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                        className="h-full rounded-full bg-[#0b57d0] transition-all duration-300"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -241,25 +241,25 @@ export function DocumentUploadPage() {
         {/* Right info column */}
         <div className="space-y-4 lg:col-span-4">
           <Card>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                <h2 className="text-sm font-semibold text-slate-900">Ingestion Pipeline</h2>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                <h2 className="text-[18px] font-semibold text-slate-900">Ingestion Pipeline</h2>
               </div>
-              <ol className="space-y-2.5 text-xs text-slate-600">
-                <li className="flex gap-2">
+              <ol className="space-y-3 text-[14.5px] text-slate-600">
+                <li className="flex items-start gap-2.5">
                   <Badge tone="neutral">1</Badge>
                   <span>Extension, size, and file-integrity validation</span>
                 </li>
-                <li className="flex gap-2">
+                <li className="flex items-start gap-2.5">
                   <Badge tone="neutral">2</Badge>
                   <span>PyMuPDF / python-docx / UTF-8 text extraction</span>
                 </li>
-                <li className="flex gap-2">
+                <li className="flex items-start gap-2.5">
                   <Badge tone="neutral">3</Badge>
                   <span>Legal clause boundary chunking preserving page locators</span>
                 </li>
-                <li className="flex gap-2">
+                <li className="flex items-start gap-2.5">
                   <Badge tone="neutral">4</Badge>
                   <span>Sentence-Transformer vectors stored in per-user Qdrant + BM25</span>
                 </li>
@@ -276,40 +276,40 @@ export function DocumentUploadPage() {
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-emerald-950">{result.message}</h2>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-[19px] font-semibold text-emerald-950">{result.message}</h2>
                 <Badge tone="emerald" dot>
                   {result.indexing_status}
                 </Badge>
               </div>
-              <p className="mt-1.5 text-xs text-emerald-900">
-                Document ID: <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono">{result.document.document_id}</code>{' '}
+              <p className="mt-2 text-[14.5px] text-emerald-900">
+                Document ID: <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[13.5px]">{result.document.document_id}</code>{' '}
                 • Chunks Indexed: <strong>{result.chunks_indexed}</strong>
                 {result.job_id && (
                   <>
                     {' '}
-                    • Job ID: <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono">{result.job_id}</code>
+                    • Job ID: <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[13.5px]">{result.job_id}</code>
                   </>
                 )}
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link to={`/documents/${result.document.document_id}`}>
-                  <Button variant="secondary" size="xs" icon={FileText}>
+                  <Button variant="secondary" size="sm" icon={FileText}>
                     Open Document Viewer
                   </Button>
                 </Link>
                 <Link to={`/chat?doc=${result.document.document_id}`}>
-                  <Button variant="primary" size="xs" icon={MessageSquareText}>
+                  <Button variant="primary" size="sm" icon={MessageSquareText}>
                     Ask AI Questions
                   </Button>
                 </Link>
                 <Link to={`/analysis/clauses?doc=${result.document.document_id}`}>
-                  <Button variant="secondary" size="xs" icon={FileCheck2}>
+                  <Button variant="secondary" size="sm" icon={FileCheck2}>
                     Extract Clauses
                   </Button>
                 </Link>
                 <Link to={`/analysis/risks?doc=${result.document.document_id}`}>
-                  <Button variant="secondary" size="xs" icon={ShieldAlert}>
+                  <Button variant="secondary" size="sm" icon={ShieldAlert}>
                     Run Risk Screening
                   </Button>
                 </Link>

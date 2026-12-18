@@ -28,7 +28,7 @@ function renderInline(text) {
       tokens.push(
         <code
           key={keyIdx++}
-          className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] text-slate-800"
+          className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[13.5px] text-slate-800"
         >
           {token.slice(1, -1)}
         </code>,
@@ -37,7 +37,7 @@ function renderInline(text) {
       tokens.push(
         <span
           key={keyIdx++}
-          className="mx-0.5 inline-flex items-center rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.2 font-mono text-[11px] font-semibold text-indigo-700"
+          className="mx-0.5 inline-flex items-center rounded-full border border-[#d3e3fd] bg-[#e8f0fe] px-2 py-0.5 font-mono text-[12.5px] font-semibold text-[#0b57d0]"
         >
           {token}
         </span>,
@@ -106,11 +106,11 @@ export function MarkdownContent({ content }) {
       blocks.push(
         <div key={blocks.length} className="my-2 overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
           {lang && (
-            <div className="border-b border-slate-800 px-3 py-1 font-mono text-[10px] tracking-wide text-slate-400 uppercase">
+            <div className="border-b border-slate-800 px-3 py-1.5 font-mono text-[12px] tracking-wide text-slate-400 uppercase">
               {lang}
             </div>
           )}
-          <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-slate-100">
+          <pre className="overflow-x-auto p-3.5 font-mono text-[13.5px] leading-relaxed text-slate-100">
             <code>{codeLines.join('\n')}</code>
           </pre>
         </div>,
@@ -129,7 +129,7 @@ export function MarkdownContent({ content }) {
       }
       blocks.push(
         <div key={blocks.length} className="my-2.5 overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-[14.5px]">
             <thead className="bg-slate-50 font-semibold text-slate-700">
               <tr>
                 {headers.map((h, hIdx) => (
@@ -163,10 +163,10 @@ export function MarkdownContent({ content }) {
       const text = headingMatch[2]
       const cls =
         level === 1
-          ? 'mt-3 mb-1.5 text-base font-bold text-slate-900'
+          ? 'mt-3.5 mb-2 text-[20px] font-bold text-slate-900'
           : level === 2
-            ? 'mt-2.5 mb-1 text-sm font-bold text-slate-900'
-            : 'mt-2 mb-1 text-xs font-bold tracking-wide text-slate-800 uppercase'
+            ? 'mt-3 mb-1.5 text-[18px] font-bold text-slate-900'
+            : 'mt-2.5 mb-1 text-[14.5px] font-bold tracking-wide text-slate-800 uppercase'
       blocks.push(
         <p key={blocks.length} className={cls}>
           {renderInline(text)}
@@ -186,7 +186,7 @@ export function MarkdownContent({ content }) {
       blocks.push(
         <blockquote
           key={blocks.length}
-          className="my-2 border-l-2 border-indigo-400 bg-indigo-50/40 py-1.5 pr-3 pl-3 text-xs leading-relaxed text-slate-700 italic"
+          className="my-2.5 rounded-r-xl border-l-2 border-[#0b57d0] bg-[#f8fafd] py-2 pr-3.5 pl-3.5 text-[15px] leading-relaxed text-[#444746] italic"
         >
           {renderInline(quoteLines.join(' '))}
         </blockquote>,
@@ -202,7 +202,7 @@ export function MarkdownContent({ content }) {
         i += 1
       }
       blocks.push(
-        <ul key={blocks.length} className="my-1.5 list-disc space-y-1 pl-5 text-sm text-slate-800">
+        <ul key={blocks.length} className="my-2 list-disc space-y-1.5 pl-5 text-[15.5px] leading-relaxed text-slate-800">
           {items.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
               {renderInline(item)}
@@ -221,7 +221,7 @@ export function MarkdownContent({ content }) {
         i += 1
       }
       blocks.push(
-        <ol key={blocks.length} className="my-1.5 list-decimal space-y-1 pl-5 text-sm text-slate-800">
+        <ol key={blocks.length} className="my-2 list-decimal space-y-1.5 pl-5 text-[15.5px] leading-relaxed text-slate-800">
           {items.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
               {renderInline(item)}
@@ -247,7 +247,7 @@ export function MarkdownContent({ content }) {
       i += 1
     }
     blocks.push(
-      <p key={blocks.length} className="my-1.5 text-sm leading-relaxed text-slate-800">
+      <p key={blocks.length} className="my-2 text-[15.5px] leading-relaxed text-slate-800">
         {renderInline(paraLines.join(' '))}
       </p>,
     )

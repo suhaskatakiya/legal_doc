@@ -5,8 +5,13 @@
   --color-navy-900: #0b1120;
   --color-navy-800: #11192e;
   --color-navy-700: #1b2640;
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 1px -1px rgb(15 23 42 / 0.03);
-  --shadow-elevated: 0 10px 25px -5px rgb(15 23 42 / 0.08), 0 4px 10px -6px rgb(15 23 42 / 0.05);
+  --color-gemini-surface: #f0f4f9;
+  --color-gemini-surface-soft: #f8fafd;
+  --color-gemini-pill: #d3e3fd;
+  --color-gemini-ink: #1f1f1f;
+  --color-gemini-blue: #0b57d0;
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.03), 0 1px 3px 0 rgb(15 23 42 / 0.02);
+  --shadow-elevated: 0 8px 28px -6px rgb(15 23 42 / 0.09), 0 2px 10px -4px rgb(15 23 42 / 0.05);
 }
 
 @layer base {
@@ -25,8 +30,10 @@
       'Segoe UI',
       Roboto,
       sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #ffffff;
+    color: #1f1f1f;
+    font-size: 16px;
+    line-height: 1.6;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
@@ -64,6 +71,13 @@
 
 .animate-toast-in {
   animation: toastSlideIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gemini-gradient-text {
+  background: linear-gradient(90deg, #1a73e8 0%, #4f46e5 52%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Subtle slim scrollbars */

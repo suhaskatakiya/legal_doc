@@ -82,9 +82,9 @@ export function ToastProvider({ children }) {
               <Icon className={`mt-0.5 ml-1 h-4 w-4 shrink-0 ${style.iconColor}`} />
               <div className="min-w-0 flex-1">
                 {item.title && (
-                  <p className="text-xs font-semibold text-slate-900">{item.title}</p>
+                  <p className="text-sm font-semibold text-slate-900">{item.title}</p>
                 )}
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.message}</p>
+                <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-600">{item.message}</p>
               </div>
               <button
                 type="button"

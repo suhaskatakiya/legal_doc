@@ -26,12 +26,12 @@ export function Modal({ open, onClose, title, subtitle, children, footer, maxWid
         onClick={onClose}
       />
       <div
-        className={`relative z-10 w-full ${maxWidth} overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[var(--shadow-elevated)] animate-fade-slide-up`}
+        className={`relative z-10 w-full ${maxWidth} overflow-hidden rounded-3xl border border-[#dde3ea] bg-white shadow-[var(--shadow-elevated)] animate-fade-slide-up`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+            <h3 className="text-[18px] font-semibold text-slate-900">{title}</h3>
+            {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
           </div>
           <button
             type="button"
@@ -93,7 +93,7 @@ export function ConfirmDialog({
         >
           <AlertTriangle className="h-4 w-4" />
         </div>
-        <p className="text-sm leading-relaxed text-slate-600">{message}</p>
+        <p className="text-[15.5px] leading-relaxed text-slate-600">{message}</p>
       </div>
     </Modal>
   )

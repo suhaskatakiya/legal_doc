@@ -214,31 +214,31 @@ export function ReportsPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
-              <div className="flex flex-wrap gap-5 text-xs font-medium text-slate-700">
-                <label className="flex cursor-pointer items-center gap-2">
+              <div className="flex flex-wrap gap-5 text-[14.5px] font-medium text-slate-700">
+                <label className="flex cursor-pointer items-center gap-2.5">
                   <input
                     type="checkbox"
                     checked={includeClauses}
                     onChange={(e) => setIncludeClauses(e.target.checked)}
-                    className="rounded border-slate-300 text-indigo-600"
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                   />
                   <span>Include Extracted Clauses</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-2">
+                <label className="flex cursor-pointer items-center gap-2.5">
                   <input
                     type="checkbox"
                     checked={includeRisks}
                     onChange={(e) => setIncludeRisks(e.target.checked)}
-                    className="rounded border-slate-300 text-indigo-600"
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                   />
                   <span>Include Risk Findings</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-2">
+                <label className="flex cursor-pointer items-center gap-2.5">
                   <input
                     type="checkbox"
                     checked={forceRefresh}
                     onChange={(e) => setForceRefresh(e.target.checked)}
-                    className="rounded border-slate-300 text-indigo-600"
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                   />
                   <span>Re-run AI analysis fresh</span>
                 </label>
@@ -270,34 +270,34 @@ export function ReportsPage() {
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-[15px]">
+              <thead className="bg-slate-50/80 text-[13px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-3">Report File</th>
-                  <th className="px-4 py-3">Source Document</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Size &amp; Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">Report File</th>
+                  <th className="px-4 py-3.5">Source Document</th>
+                  <th className="px-4 py-3.5">Type</th>
+                  <th className="px-4 py-3.5">Size &amp; Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {reports.map((rep) => (
                   <tr key={rep.report_id} className="transition-colors hover:bg-slate-50/70">
-                    <td className="px-5 py-3.5">
-                      <p className="font-semibold text-slate-900">{rep.report_filename}</p>
-                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                    <td className="px-5 py-4">
+                      <p className="text-[15.5px] font-semibold text-slate-900">{rep.report_filename}</p>
+                      <p className="mt-1 font-mono text-[13px] text-slate-500">
                         {rep.report_id}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-slate-700">
+                    <td className="px-4 py-4 text-[14.5px] font-medium text-slate-700">
                       {rep.filename}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-4">
                       <Badge tone="indigo" className="capitalize">
                         {rep.report_type.replace(/_/g, ' ')}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="px-4 py-4 text-[14.5px] text-slate-600">
                       <div className="flex items-center gap-2">
                         <span className="tabular-nums">
                           {(rep.file_size_bytes / 1024).toFixed(1)} KB
@@ -307,11 +307,11 @@ export function ReportsPage() {
                         </Badge>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-4">
                       <div className="flex justify-end gap-2">
                         <Button
                           variant="primary"
-                          size="xs"
+                          size="sm"
                           icon={Download}
                           loading={downloadingId === rep.report_id}
                           onClick={() => handleDownload(rep)}
@@ -320,7 +320,7 @@ export function ReportsPage() {
                         </Button>
                         <Button
                           variant="dangerSubtle"
-                          size="xs"
+                          size="sm"
                           icon={Trash2}
                           onClick={() => setConfirmReport(rep)}
                         >

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
-  BookOpen,
   ChevronDown,
   ChevronUp,
   Edit3,
@@ -23,7 +22,6 @@ import {
   Card,
   ConfirmDialog,
   MarkdownContent,
-  PageHeader,
   PromptDialog,
   Skeleton,
 } from '../components/ui'
@@ -47,6 +45,7 @@ export function ChatPage() {
   const [conversations, setConversations] = useState([])
   const [activeConv, setActiveConv] = useState(null)
   const [question, setQuestion] = useState('')
+  const [pendingQuestion, setPendingQuestion] = useState('')
   const [sending, setSending] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -88,10 +87,10 @@ export function ChatPage() {
 
   useEffect(() => {
     const el = messagesContainerRef.current
-    if (el && (activeConv?.messages?.length > 0 || sending)) {
+    if (el && (activeConv?.messages?.length > 0 || sending || pendingQuestion)) {
       el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
     }
-  }, [activeConv?.messages?.length, sending])
+  }, [activeConv?.messages?.length, sending, pendingQuestion])
 
   const selectConversation = async (convId) => {
     setError('')
@@ -190,6 +189,8 @@ export function ChatPage() {
       return
     }
     setSending(true)
+    setPendingQuestion(cleanQ)
+    setQuestion('')
     setError('')
 
     try {
@@ -207,14 +208,17 @@ export function ChatPage() {
         conversationId: targetConvId,
         documentIds: selectedDocIds.length > 0 ? selectedDocIds : null,
       })
-      setQuestion('')
-      const refreshedDetail = await chatApi.getConversation(targetConvId)
+      const [refreshedDetail, listRes] = await Promise.all([
+        chatApi.getConversation(targetConvId),
+        chatApi.listConversations(),
+      ])
       setActiveConv(refreshedDetail)
-      const listRes = await chatApi.listConversations()
       setConversations(listRes.conversations || [])
     } catch (err) {
+      setQuestion((prev) => prev || cleanQ)
       setError(extractErrorMessage(err, 'Failed to generate grounded answer.'))
     } finally {
+      setPendingQuestion('')
       setSending(false)
     }
   }
@@ -231,117 +235,121 @@ export function ChatPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="AI Document Chat"
-        description="Ask multi-turn legal review questions grounded strictly in retrieved document evidence."
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={PanelLeft}
-              onClick={() => setShowMobileRail((v) => !v)}
-              className="lg:hidden"
-            >
-              History &amp; Scope
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              icon={MessageSquarePlus}
-              onClick={handleNewConversation}
-            >
-              New Conversation
-            </Button>
-          </>
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[28px] font-bold tracking-tight text-[#1f1f1f] sm:text-[32px]">
+            AI Document Chat
+          </h1>
+          <p className="text-[15px] text-[#5f6368]">
+            Conversational Q&amp;A grounded strictly in retrieved legal document excerpts.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={PanelLeft}
+            onClick={() => setShowMobileRail((v) => !v)}
+            className="lg:hidden"
+          >
+            History &amp; Scope
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            icon={MessageSquarePlus}
+            onClick={handleNewConversation}
+          >
+            New Conversation
+          </Button>
+        </div>
+      </div>
 
       <StatusBanner type="error" message={error} onDismiss={() => setError('')} />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        {/* Left sidebar: Document Scope + Conversation History */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left Gemini rail: Document Scope + Recent Conversations */}
         <div
-          className={`space-y-4 lg:col-span-4 lg:block ${showMobileRail ? 'block' : 'hidden'}`}
+          className={`space-y-4 lg:col-span-4 xl:col-span-3 lg:block ${showMobileRail ? 'block' : 'hidden'}`}
         >
-          <Card className="p-4">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+          <div className="rounded-3xl border border-[#e1e6ef] bg-[#f8fafd] p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-[12.5px] font-semibold tracking-wider text-[#5f6368] uppercase">
                 Document Scope ({selectedDocIds.length || 'All'})
               </h2>
               {selectedDocIds.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setSelectedDocIds([])}
-                  className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                  className="text-[13px] font-semibold text-[#0b57d0] hover:underline"
                 >
                   Use All
                 </button>
               )}
             </div>
             {documents.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-[14.5px] text-[#5f6368]">
                 No documents uploaded yet.{' '}
-                <Link to="/upload" className="font-semibold text-indigo-600 hover:underline">
+                <Link to="/upload" className="font-semibold text-[#0b57d0] hover:underline">
                   Upload one
                 </Link>
               </p>
             ) : (
-              <div className="max-h-44 space-y-1 overflow-y-auto pr-1">
+              <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
                 {documents.map((doc) => {
                   const checked = selectedDocIds.includes(doc.document_id)
                   return (
                     <label
                       key={doc.document_id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-full px-3 py-2 text-[14px] transition ${
                         checked
-                          ? 'border-indigo-200 bg-indigo-50/70 text-indigo-950'
-                          : 'border-transparent hover:bg-slate-50'
+                          ? 'bg-[#d3e3fd] font-semibold text-[#041e49]'
+                          : 'text-[#444746] hover:bg-[#e8eef7]'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleDocSelection(doc.document_id)}
-                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-4 w-4 rounded border-slate-300 text-[#0b57d0] focus:ring-[#1a73e8]"
                       />
-                      <FileText className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                      <span className="truncate font-medium">{doc.filename}</span>
+                      <FileText className="h-4 w-4 shrink-0 opacity-70" />
+                      <span className="truncate">{doc.filename}</span>
                     </label>
                   )
                 })}
               </div>
             )}
-          </Card>
+          </div>
 
-          <Card className="p-4">
+          <div className="rounded-3xl border border-[#e1e6ef] bg-[#f8fafd] p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
+              <h2 className="text-[12.5px] font-semibold tracking-wider text-[#5f6368] uppercase">
                 Conversations ({conversations.length})
               </h2>
             </div>
 
             {loading ? (
               <div className="space-y-2">
-                <Skeleton className="h-11 w-full" />
-                <Skeleton className="h-11 w-full" />
-                <Skeleton className="h-11 w-full" />
+                <Skeleton className="h-12 w-full rounded-2xl" />
+                <Skeleton className="h-12 w-full rounded-2xl" />
+                <Skeleton className="h-12 w-full rounded-2xl" />
               </div>
             ) : conversations.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+              <p className="rounded-2xl border border-dashed border-[#dde3ea] bg-white/60 p-4 text-center text-[14px] text-[#5f6368]">
                 No conversations yet. Ask a question to start a cited thread.
               </p>
             ) : (
-              <ul className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1">
+              <ul className="max-h-[410px] space-y-1.5 overflow-y-auto pr-1">
                 {conversations.map((conv) => {
                   const isActive = activeConv?.conversation_id === conv.conversation_id
                   return (
                     <li
                       key={conv.conversation_id}
-                      className={`group flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
+                      className={`group flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-[14px] transition ${
                         isActive
-                          ? 'border-indigo-200 bg-indigo-50/80 text-indigo-950'
-                          : 'border-transparent hover:bg-slate-50'
+                          ? 'bg-[#d3e3fd] text-[#041e49]'
+                          : 'text-[#1f1f1f] hover:bg-[#e8eef7]'
                       }`}
                     >
                       <button
@@ -350,7 +358,7 @@ export function ChatPage() {
                         className="min-w-0 flex-1 text-left"
                       >
                         <p className="truncate font-semibold">{conv.title}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
+                        <p className="mt-0.5 text-[12.5px] opacity-75">
                           {conv.message_count} messages
                         </p>
                       </button>
@@ -358,18 +366,18 @@ export function ChatPage() {
                         <button
                           type="button"
                           onClick={() => setRenameTarget(conv)}
-                          className="rounded-md p-1.5 text-slate-400 transition hover:bg-white hover:text-slate-700"
+                          className="rounded-full p-1.5 text-[#5f6368] transition hover:bg-white hover:text-[#1f1f1f]"
                           aria-label="Rename conversation"
                         >
-                          <Edit3 className="h-3.5 w-3.5" />
+                          <Edit3 className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTargetId(conv.conversation_id)}
-                          className="rounded-md p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600"
+                          className="rounded-full p-1.5 text-[#5f6368] transition hover:bg-white hover:text-rose-600"
                           aria-label="Delete conversation"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </li>
@@ -377,19 +385,20 @@ export function ChatPage() {
                 })}
               </ul>
             )}
-          </Card>
+          </div>
         </div>
 
-        {/* Right column: Active chat panel */}
-        <Card className="flex h-[680px] flex-col overflow-hidden lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-5 py-3.5">
-            <div className="flex min-w-0 items-center gap-2.5">
+        {/* Center Gemini Conversation Canvas */}
+        <Card className="flex h-[720px] flex-col overflow-hidden rounded-3xl border-[#e1e6ef] bg-white lg:col-span-8 xl:col-span-9">
+          {/* Minimal Gemini top thread header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef2f6] px-6 py-3.5">
+            <div className="flex min-w-0 items-center gap-3">
               <BrandMark size="sm" />
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-slate-900">
+                <h2 className="truncate text-[17px] font-semibold text-[#1f1f1f]">
                   {activeConv?.title || 'New Legal Chat'}
                 </h2>
-                <p className="text-[11px] text-slate-500">{scopedDocsLabel}</p>
+                <p className="text-[13px] text-[#5f6368]">{scopedDocsLabel}</p>
               </div>
             </div>
             <Badge tone="emerald" dot>
@@ -397,202 +406,207 @@ export function ChatPage() {
             </Badge>
           </div>
 
-          <div
-            ref={messagesContainerRef}
-            className="flex-1 space-y-5 overflow-y-auto px-5 py-5"
-          >
-            {!activeConv || activeConv.messages?.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
-                  <BookOpen className="h-6 w-6" />
+          {/* Scrollable centered conversational stream */}
+          <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+            <div className="mx-auto max-w-3xl space-y-7">
+              {(!activeConv || activeConv.messages?.length === 0) && !pendingQuestion ? (
+                <div className="flex min-h-[420px] flex-col items-center justify-center py-6 text-center">
+                  <BrandMark size="lg" />
+                  <h3 className="gemini-gradient-text mt-5 text-[30px] leading-tight font-bold tracking-tight sm:text-[36px]">
+                    Hello, what should we analyze?
+                  </h3>
+                  <p className="mt-2 max-w-xl text-[15.5px] leading-relaxed text-[#5f6368]">
+                    Ask about termination notice, payment schedules, indemnification caps, or follow
+                    up in context. Every claim maps strictly to verified excerpts.
+                  </p>
+
+                  {documents.length > 0 && (
+                    <div className="mt-8 grid w-full gap-3 sm:grid-cols-3">
+                      {SUGGESTED_PROMPTS.map((prompt) => (
+                        <button
+                          key={prompt}
+                          type="button"
+                          onClick={() => setQuestion(prompt)}
+                          className="flex flex-col justify-between rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] p-4 text-left text-[14px] leading-relaxed font-medium text-[#1f1f1f] transition hover:border-[#c2d4f8] hover:bg-[#f0f4f9]"
+                        >
+                          <span>{prompt}</span>
+                          <span className="mt-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0b57d0] shadow-2xs">
+                            <Sparkles className="h-4 w-4" />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <p className="mt-4 text-sm font-semibold text-slate-900">
-                  Ready for evidence-backed contract Q&amp;A
-                </p>
-                <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-                  Ask about termination notice, payment schedules, indemnification caps, or follow
-                  up in context. Every claim maps strictly to verified excerpts.
-                </p>
-
-                {documents.length > 0 && (
-                  <div className="mt-5 flex max-w-lg flex-wrap justify-center gap-2">
-                    {SUGGESTED_PROMPTS.map((prompt) => (
-                      <button
-                        key={prompt}
-                        type="button"
-                        onClick={() => setQuestion(prompt)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-[11px] font-medium text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-900"
-                      >
-                        <Sparkles className="h-3 w-3 shrink-0 text-indigo-500" />
-                        <span>{prompt}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <>
-                {activeConv.messages.map((msg) => {
-                  const isUser = msg.role === 'user'
-                  return (
-                    <div
-                      key={msg.message_id}
-                      className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-                    >
-                      <div
-                        className={`max-w-[90%] rounded-2xl px-4 py-3.5 text-sm shadow-2xs sm:max-w-[85%] ${
-                          isUser
-                            ? 'rounded-br-sm bg-indigo-600 text-white'
-                            : 'rounded-bl-sm border border-slate-200/90 bg-white text-slate-900'
-                        }`}
-                      >
-                        {!isUser && (
-                          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600">
-                            <BrandMark size="xs" />
-                            <span>Legal Assistance AI</span>
-                          </div>
-                        )}
-
-                        {isUser ? (
-                          <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                        ) : (
+              ) : (
+                <>
+                  {activeConv.messages.map((msg) => {
+                    const isUser = msg.role === 'user'
+                    return isUser ? (
+                      <div key={msg.message_id} className="flex justify-end">
+                        <div className="max-w-[85%] rounded-[24px] rounded-tr-md bg-[#e9eef6] px-5 py-3.5 text-[15.5px] leading-relaxed text-[#1f1f1f] sm:max-w-[75%]">
+                          <p className="whitespace-pre-wrap">{msg.content}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div key={msg.message_id} className="flex items-start gap-3.5">
+                        <BrandMark size="sm" className="mt-0.5" />
+                        <div className="min-w-0 flex-1 space-y-3 text-[16px] text-[#1f1f1f]">
                           <MarkdownContent content={msg.content} />
-                        )}
 
-                        {!isUser && msg.insufficient_evidence && (
-                          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-                            <span>
-                              Insufficient document evidence observed for a definitive answer.
-                            </span>
-                          </div>
-                        )}
+                          {msg.insufficient_evidence && (
+                            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[14.5px] text-amber-900">
+                              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                              <span>
+                                Insufficient document evidence observed for a definitive answer.
+                              </span>
+                            </div>
+                          )}
 
-                        {!isUser && msg.warnings?.length > 0 && (
-                          <div className="mt-2.5 space-y-1 rounded-lg border border-amber-200/80 bg-amber-50/50 px-3 py-2 text-xs text-amber-800">
-                            {msg.warnings.map((w, idx) => (
-                              <p key={idx}>Note: {w}</p>
-                            ))}
-                          </div>
-                        )}
-
-                        {!isUser && msg.citations?.length > 0 && (
-                          <div className="mt-3.5 border-t border-slate-100 pt-3">
-                            <p className="mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                              Verified Sources ({msg.citations.length})
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {msg.citations.map((c) => (
-                                <Link
-                                  key={`${c.source_id}-${c.chunk_id}`}
-                                  to={`/documents/${c.document_id}`}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50/50 px-2.5 py-1 text-[11px] font-medium text-indigo-800 transition hover:border-indigo-300 hover:bg-indigo-100/70"
-                                >
-                                  <strong className="font-mono">[{c.source_id}]</strong>
-                                  <span className="max-w-[160px] truncate">{c.filename}</span>
-                                  <span className="text-indigo-500">•</span>
-                                  <span>{c.page_locator}</span>
-                                  <ExternalLink className="h-2.5 w-2.5 opacity-70" />
-                                </Link>
+                          {msg.warnings?.length > 0 && (
+                            <div className="space-y-1 rounded-2xl border border-amber-200/80 bg-amber-50/50 px-4 py-3 text-[14px] text-amber-800">
+                              {msg.warnings.map((w, idx) => (
+                                <p key={idx}>Note: {w}</p>
                               ))}
                             </div>
+                          )}
 
-                            {msg.supporting_evidence?.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedEvidenceMsgId(
-                                    expandedEvidenceMsgId === msg.message_id
-                                      ? null
-                                      : msg.message_id,
-                                  )
-                                }
-                                className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-                              >
-                                {expandedEvidenceMsgId === msg.message_id ? (
-                                  <>
-                                    <ChevronUp className="h-3.5 w-3.5" />
-                                    <span>Hide supporting excerpts</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <ChevronDown className="h-3.5 w-3.5" />
-                                    <span>
-                                      Show {msg.supporting_evidence.length} supporting excerpt(s)
-                                    </span>
-                                  </>
-                                )}
-                              </button>
-                            )}
-
-                            {expandedEvidenceMsgId === msg.message_id && (
-                              <div className="mt-2.5 space-y-2">
-                                {msg.supporting_evidence.map((ev) => (
-                                  <div
-                                    key={`${ev.source_id}-${ev.chunk_id}`}
-                                    className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs text-slate-700"
+                          {msg.citations?.length > 0 && (
+                            <div className="pt-2">
+                              <p className="mb-2 text-[12.5px] font-semibold tracking-wider text-[#5f6368] uppercase">
+                                Verified Sources ({msg.citations.length})
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {msg.citations.map((c) => (
+                                  <Link
+                                    key={`${c.source_id}-${c.chunk_id}`}
+                                    to={`/documents/${c.document_id}`}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#dde3ea] bg-[#f8fafd] px-3.5 py-1.5 text-[13.5px] font-medium text-[#0b57d0] transition hover:border-[#c2d4f8] hover:bg-[#e8f0fe]"
                                   >
-                                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                                      <p className="font-semibold text-slate-900">
-                                        [{ev.source_id}] {ev.filename} ({ev.page_locator}
-                                        {ev.section_heading ? ` • ${ev.section_heading}` : ''})
-                                      </p>
-                                      {ev.document_id && (
-                                        <Link
-                                          to={`/documents/${ev.document_id}`}
-                                          className="text-[11px] font-semibold text-indigo-600 hover:underline"
-                                        >
-                                          View document
-                                        </Link>
-                                      )}
-                                    </div>
-                                    <p className="leading-relaxed italic text-slate-600">
-                                      “{ev.excerpt}”
-                                    </p>
-                                  </div>
+                                    <strong className="font-mono">[{c.source_id}]</strong>
+                                    <span className="max-w-[180px] truncate">{c.filename}</span>
+                                    <span className="text-slate-400">•</span>
+                                    <span className="text-[#444746]">{c.page_locator}</span>
+                                    <ExternalLink className="h-3 w-3 opacity-70" />
+                                  </Link>
                                 ))}
                               </div>
-                            )}
-                          </div>
-                        )}
+
+                              {msg.supporting_evidence?.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedEvidenceMsgId(
+                                      expandedEvidenceMsgId === msg.message_id
+                                        ? null
+                                        : msg.message_id,
+                                    )
+                                  }
+                                  className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b57d0] hover:underline"
+                                >
+                                  {expandedEvidenceMsgId === msg.message_id ? (
+                                    <>
+                                      <ChevronUp className="h-4 w-4" />
+                                      <span>Hide supporting excerpts</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ChevronDown className="h-4 w-4" />
+                                      <span>
+                                        Show {msg.supporting_evidence.length} supporting excerpt(s)
+                                      </span>
+                                    </>
+                                  )}
+                                </button>
+                              )}
+
+                              {expandedEvidenceMsgId === msg.message_id && (
+                                <div className="mt-3 space-y-2.5">
+                                  {msg.supporting_evidence.map((ev) => (
+                                    <div
+                                      key={`${ev.source_id}-${ev.chunk_id}`}
+                                      className="rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] p-4 text-[14.5px] text-[#444746]"
+                                    >
+                                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                                        <p className="font-semibold text-[#1f1f1f]">
+                                          [{ev.source_id}] {ev.filename} ({ev.page_locator}
+                                          {ev.section_heading ? ` • ${ev.section_heading}` : ''})
+                                        </p>
+                                        {ev.document_id && (
+                                          <Link
+                                            to={`/documents/${ev.document_id}`}
+                                            className="text-[13.5px] font-semibold text-[#0b57d0] hover:underline"
+                                          >
+                                            View document
+                                          </Link>
+                                        )}
+                                      </div>
+                                      <p className="leading-relaxed italic text-[#5f6368]">
+                                        “{ev.excerpt}”
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                  {sending && pendingQuestion && (
+                    <div className="flex justify-end">
+                      <div className="max-w-[85%] rounded-[24px] rounded-tr-md bg-[#e9eef6] px-5 py-3.5 text-[15.5px] leading-relaxed text-[#1f1f1f] sm:max-w-[75%]">
+                        <p className="whitespace-pre-wrap">{pendingQuestion}</p>
                       </div>
                     </div>
-                  )
-                })}
-                {sending && (
-                  <div className="flex items-start">
-                    <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-600 shadow-2xs">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
-                      <span>Retrieving evidence chunks and verifying citations…</span>
+                  )}
+                  {sending && (
+                    <div className="flex items-start gap-3.5">
+                      <BrandMark size="sm" className="mt-0.5 animate-pulse" />
+                      <div className="inline-flex items-center gap-2.5 rounded-full border border-[#e1e6ef] bg-[#f8fafd] px-4 py-2.5 text-[14.5px] font-medium text-[#444746]">
+                        <Loader2 className="h-4 w-4 animate-spin text-[#0b57d0]" />
+                        <span>Retrieving evidence chunks and verifying citations…</span>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </>
-            )}
+                  )}
+                </>
+              )}
+            </div>
           </div>
 
-          <form
-            onSubmit={handleSend}
-            className="flex items-center gap-2.5 border-t border-slate-100 bg-slate-50/60 p-3.5 sm:p-4"
-          >
-            <input
-              type="text"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask a question about your selected contracts…"
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 focus:outline-none"
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              loading={sending}
-              disabled={!question.trim()}
-              icon={Send}
+          {/* Floating Gemini-style Prompt Capsule */}
+          <div className="px-4 pt-2 pb-4 sm:px-8 sm:pb-5">
+            <form
+              onSubmit={handleSend}
+              className="mx-auto max-w-3xl rounded-[28px] border border-[#e1e6ef] bg-[#f0f4f9] px-4 py-2.5 transition-all focus-within:border-[#c2d4f8] focus-within:bg-white focus-within:shadow-[var(--shadow-elevated)]"
             >
-              {sending ? 'Thinking…' : 'Ask'}
-            </Button>
-          </form>
+              <div className="flex items-center gap-3">
+                <input
+                  type="text"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="Ask a question about your selected contracts…"
+                  className="min-w-0 flex-1 bg-transparent px-2 py-2 text-[16px] text-[#1f1f1f] placeholder:text-[#5f6368] focus:outline-none"
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  loading={sending}
+                  disabled={!question.trim()}
+                  icon={Send}
+                  className="shrink-0"
+                >
+                  {sending ? 'Thinking…' : 'Ask'}
+                </Button>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2 px-2 pb-0.5 text-[12.5px] text-[#5f6368]">
+                <span>Scope: {scopedDocsLabel}</span>
+                <span>Grounded in uploaded chunks only</span>
+              </div>
+            </form>
+          </div>
         </Card>
       </div>
 

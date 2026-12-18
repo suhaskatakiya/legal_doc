@@ -134,7 +134,7 @@ export function SettingsPage() {
                   type="text"
                   disabled
                   value={user?.user_id || ''}
-                  inputClassName="font-mono text-xs"
+                  inputClassName="font-mono text-[14px]"
                 />
 
                 <Input
@@ -233,10 +233,10 @@ export function SettingsPage() {
           }
         />
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl space-y-2 text-xs text-slate-600">
+          <div className="max-w-2xl space-y-2.5 text-[14.5px] text-slate-600">
             <p className="leading-relaxed">
-              JWT access tokens are stored in browser <code>sessionStorage</code> (cleared on tab
-              close or sign out) and transmitted via <code>Authorization: Bearer</code> headers.
+              JWT access tokens are stored in browser <code className="font-mono text-[13.5px]">sessionStorage</code> (cleared on tab
+              close or sign out) and transmitted via <code className="font-mono text-[13.5px]">Authorization: Bearer</code> headers.
               Gemini API keys remain strictly on the backend.
             </p>
             {health && (
@@ -246,7 +246,7 @@ export function SettingsPage() {
                 </span>
                 <span>•</span>
                 <span>
-                  Model: <code className="font-mono">{health.gemini_model}</code>
+                  Model: <code className="font-mono text-[13.5px]">{health.gemini_model}</code>
                 </span>
                 <span>•</span>
                 <span>

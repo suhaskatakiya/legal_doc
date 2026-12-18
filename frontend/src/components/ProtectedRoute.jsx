@@ -12,8 +12,8 @@ export function ProtectedRoute({ children }) {
         <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-sm">
           <BrandMark size="md" className="animate-pulse" />
           <div>
-            <p className="text-sm font-semibold text-slate-900">Verifying workspace session</p>
-            <p className="text-xs text-slate-500">Checking credentials and permissions…</p>
+            <p className="text-[16px] font-semibold text-slate-900">Verifying workspace session</p>
+            <p className="text-sm text-slate-500">Checking credentials and permissions…</p>
           </div>
         </div>
       </div>

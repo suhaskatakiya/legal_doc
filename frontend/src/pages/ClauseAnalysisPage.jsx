@@ -226,7 +226,7 @@ export function ClauseAnalysisPage() {
                 loading={running}
                 onClick={() => handleExtract(false)}
               >
-                Extract Clauses
+                Start Clause Extraction
               </Button>
             )
           }
@@ -240,31 +240,31 @@ export function ClauseAnalysisPage() {
               action={
                 <div className="flex flex-wrap items-center gap-3">
                   {history.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                      <History className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-slate-500">
+                      <History className="h-4 w-4" />
                       <span>{history.length} saved run(s)</span>
                     </span>
                   )}
                   {selectedDocId && (
                     <Link
                       to={`/documents/${selectedDocId}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b57d0] hover:underline"
                     >
                       <span>View Source Document</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
                   )}
                 </div>
               }
             />
-            <CardContent className="flex flex-wrap items-center gap-2 py-4">
+            <CardContent className="flex flex-wrap items-center gap-2.5 py-4">
               <button
                 type="button"
                 onClick={() => setCategoryFilter('all')}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                className={`rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition ${
                   categoryFilter === 'all'
-                    ? 'border-indigo-600 bg-indigo-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#0b57d0] bg-[#0b57d0] text-white'
+                    : 'border-[#dde3ea] bg-white text-[#444746] hover:bg-[#f0f4f9]'
                 }`}
               >
                 All Observed ({clauses.length})
@@ -275,9 +275,9 @@ export function ClauseAnalysisPage() {
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(categoryFilter === cat ? 'all' : cat)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize transition ${
+                  className={`rounded-full border px-3.5 py-1.5 text-[14px] font-semibold capitalize transition ${
                     categoryFilter === cat
-                      ? 'border-indigo-600 bg-indigo-600 text-white'
+                      ? 'border-[#0b57d0] bg-[#0b57d0] text-white'
                       : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                   }`}
                 >
@@ -288,7 +288,7 @@ export function ClauseAnalysisPage() {
               {(clauseResult.categories_not_found || []).map((cat) => (
                 <span
                   key={cat}
-                  className="rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-xs text-slate-500 capitalize"
+                  className="rounded-full border border-slate-200 bg-slate-100/80 px-3.5 py-1.5 text-[14px] text-slate-500 capitalize"
                 >
                   {cat.replace(/_/g, ' ')} (not observed)
                 </span>
@@ -307,9 +307,9 @@ export function ClauseAnalysisPage() {
                         <Badge tone="indigo" className="capitalize">
                           {clause.category.replace(/_/g, ' ')}
                         </Badge>
-                        <h3 className="text-base font-semibold text-slate-900">{clause.title}</h3>
+                        <h3 className="text-[19px] font-semibold text-slate-900">{clause.title}</h3>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-[14px] text-slate-500">
                         <span>
                           {clause.page_locator}
                           {clause.section_heading ? ` • ${clause.section_heading}` : ''}
@@ -317,26 +317,26 @@ export function ClauseAnalysisPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-slate-700">
+                    <p className="text-[15.5px] leading-relaxed text-slate-700">
                       <strong className="font-semibold text-slate-900">AI Summary:</strong>{' '}
                       {clause.summary}
                     </p>
 
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/80">
+                    <div className="rounded-2xl border border-[#e1e6ef] bg-[#f8fafd]">
                       <button
                         type="button"
                         onClick={() => toggleEvidence(clause.clause_id)}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[11px] font-semibold tracking-wider text-slate-600 uppercase"
+                        className="flex w-full items-center justify-between px-4 py-3 text-left text-[13px] font-semibold tracking-wider text-slate-600 uppercase"
                       >
                         <span>Verified Source Excerpt [{clause.source_id}]</span>
                         {isCollapsed ? (
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <ChevronDown className="h-4 w-4" />
                         ) : (
-                          <ChevronUp className="h-3.5 w-3.5" />
+                          <ChevronUp className="h-4 w-4" />
                         )}
                       </button>
                       {!isCollapsed && (
-                        <div className="border-t border-slate-200/80 bg-white/70 px-3.5 py-3 text-xs leading-relaxed text-slate-700 italic">
+                        <div className="border-t border-slate-200/80 bg-white/70 px-4 py-3.5 text-[15px] leading-relaxed text-slate-700 italic">
                           “{clause.supporting_text}”
                         </div>
                       )}

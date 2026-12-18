@@ -31,11 +31,11 @@ export function StatusBanner({ type = 'info', message, onDismiss, className = ''
   return (
     <div
       role="alert"
-      className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xs animate-fade-slide-up ${cfg.box} ${className}`}
+      className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3.5 text-[15px] shadow-2xs animate-fade-slide-up ${cfg.box} ${className}`}
     >
-      <div className="flex items-start gap-2.5">
-        <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.iconColor}`} />
-        <p className="text-xs font-medium leading-relaxed sm:text-sm">{message}</p>
+      <div className="flex items-start gap-3">
+        <Icon className={`mt-0.5 h-[18px] w-[18px] shrink-0 ${cfg.iconColor}`} />
+        <p className="text-[14.5px] font-medium leading-relaxed sm:text-[15px]">{message}</p>
       </div>
       {onDismiss && (
         <button
@@ -56,9 +56,9 @@ export function LegalDisclaimer({ text }) {
     text ||
     'Legal Assistance AI performs informational document screening with verifiable source excerpts only. Outputs do not constitute legal advice or replace review by a qualified attorney.'
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-slate-200/90 bg-slate-100/75 px-4 py-3 text-xs text-slate-600">
-      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-700">
-        <ShieldAlert className="h-3.5 w-3.5" />
+    <div className="flex items-start gap-3 rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] px-4 py-3.5 text-[14px] text-[#444746]">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100/90 text-amber-700">
+        <ShieldAlert className="h-4 w-4" />
       </div>
       <p className="leading-relaxed">
         <span className="font-semibold text-slate-800">Informational Notice: </span>

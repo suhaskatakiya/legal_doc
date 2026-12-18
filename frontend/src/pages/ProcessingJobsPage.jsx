@@ -122,51 +122,51 @@ export function ProcessingJobsPage() {
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-[15px]">
+              <thead className="bg-slate-50/80 text-[13px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-3">File / Job ID</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Stage &amp; Progress</th>
-                  <th className="px-4 py-3">Details</th>
-                  <th className="px-5 py-3">Timestamp</th>
+                  <th className="px-5 py-3.5">File / Job ID</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-4 py-3.5">Stage &amp; Progress</th>
+                  <th className="px-4 py-3.5">Details</th>
+                  <th className="px-5 py-3.5">Timestamp</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((job) => (
                   <tr key={job.job_id} className="transition-colors hover:bg-slate-50/70">
-                    <td className="px-5 py-3.5">
-                      <p className="font-semibold text-slate-900">{job.filename}</p>
-                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">{job.job_id}</p>
+                    <td className="px-5 py-4">
+                      <p className="text-[15.5px] font-semibold text-slate-900">{job.filename}</p>
+                      <p className="mt-1 font-mono text-[13px] text-slate-500">{job.job_id}</p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-4">
                       <StatusBadge status={job.status} />
                     </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center justify-between gap-2 text-xs">
+                    <td className="px-4 py-4">
+                      <div className="flex items-center justify-between gap-2 text-[14px]">
                         <span className="font-medium text-slate-700 capitalize">{job.stage}</span>
                         <span className="text-slate-500 tabular-nums">{job.progress_percent}%</span>
                       </div>
-                      <div className="mt-1.5 h-1.5 w-36 overflow-hidden rounded-full bg-slate-200">
+                      <div className="mt-2 h-2 w-40 overflow-hidden rounded-full bg-slate-200">
                         <div
                           className={`h-full rounded-full ${
                             job.status === 'failed'
                               ? 'bg-rose-500'
                               : job.status === 'completed'
                                 ? 'bg-emerald-500'
-                                : 'bg-indigo-600'
+                                : 'bg-[#0b57d0]'
                           }`}
                           style={{ width: `${job.progress_percent}%` }}
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs">
+                    <td className="px-4 py-4 text-[14px]">
                       {job.error_message ? (
                         <span className="font-medium text-rose-700">{job.error_message}</span>
                       ) : job.document_id ? (
                         <Link
                           to={`/documents/${job.document_id}`}
-                          className="font-semibold text-indigo-600 hover:underline"
+                          className="font-semibold text-[#0b57d0] hover:underline"
                         >
                           Open Document ({job.document_id})
                         </Link>
@@ -174,7 +174,7 @@ export function ProcessingJobsPage() {
                         <span className="text-slate-400">—</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-xs text-slate-500">
+                    <td className="px-5 py-4 text-[14px] text-slate-500">
                       {new Date(job.created_at).toLocaleString()}
                     </td>
                   </tr>

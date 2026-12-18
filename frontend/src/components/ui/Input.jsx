@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, Eye, EyeOff, Search, X } from 'lucide-react'
 
 const BASE_FIELD =
-  'w-full rounded-lg border bg-white text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-3 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500'
+  'w-full rounded-xl border bg-[#f8fafd] text-[15.5px] text-[#1f1f1f] placeholder:text-slate-400 transition-colors focus:bg-white focus:outline-none focus:ring-3 disabled:cursor-not-allowed disabled:bg-[#f0f4f9] disabled:text-slate-500'
 
 export function Input({
   id,
@@ -17,7 +17,7 @@ export function Input({
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-700">
           {label}
         </label>
       )}
@@ -27,16 +27,16 @@ export function Input({
         )}
         <input
           id={id}
-          className={`${BASE_FIELD} py-2 ${LeftIcon ? 'pl-9' : 'pl-3'} pr-3 ${
+          className={`${BASE_FIELD} py-2.5 ${LeftIcon ? 'pl-10' : 'pl-3.5'} pr-3.5 ${
             error
               ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/15'
-              : 'border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/15'
+              : 'border-[#dde3ea] hover:border-[#c2d4f8] focus:border-[#1a73e8] focus:ring-[#1a73e8]/15'
           } ${inputClassName}`}
           {...props}
         />
       </div>
-      {error && <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>}
-      {!error && hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {error && <p className="mt-1.5 text-[13.5px] font-medium text-rose-600">{error}</p>}
+      {!error && hint && <p className="mt-1.5 text-[13.5px] text-slate-500">{hint}</p>}
     </div>
   )
 }
@@ -55,7 +55,7 @@ export function PasswordInput({
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-700">
           {label}
         </label>
       )}
@@ -63,10 +63,10 @@ export function PasswordInput({
         <input
           id={id}
           type={visible ? 'text' : 'password'}
-          className={`${BASE_FIELD} py-2 pr-10 pl-3 ${
+          className={`${BASE_FIELD} py-2.5 pr-10 pl-3.5 ${
             error
               ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/15'
-              : 'border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/15'
+              : 'border-[#dde3ea] hover:border-[#c2d4f8] focus:border-[#1a73e8] focus:ring-[#1a73e8]/15'
           } ${inputClassName}`}
           {...props}
         />
@@ -79,8 +79,8 @@ export function PasswordInput({
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
-      {error && <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>}
-      {!error && hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {error && <p className="mt-1.5 text-[13.5px] font-medium text-rose-600">{error}</p>}
+      {!error && hint && <p className="mt-1.5 text-[13.5px] text-slate-500">{hint}</p>}
     </div>
   )
 }
@@ -89,22 +89,22 @@ export function Textarea({ id, label, hint, error, className = '', rows = 3, ...
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-700">
           {label}
         </label>
       )}
       <textarea
         id={id}
         rows={rows}
-        className={`${BASE_FIELD} px-3 py-2 ${
+        className={`${BASE_FIELD} px-3.5 py-2.5 ${
           error
             ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/15'
             : 'border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/15'
         }`}
         {...props}
       />
-      {error && <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>}
-      {!error && hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {error && <p className="mt-1.5 text-[13.5px] font-medium text-rose-600">{error}</p>}
+      {!error && hint && <p className="mt-1.5 text-[13.5px] text-slate-500">{hint}</p>}
     </div>
   )
 }
@@ -125,7 +125,7 @@ export function SearchInput({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`${BASE_FIELD} border-slate-200 py-2 pr-8 pl-9 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/15 ${inputClassName}`}
+        className={`${BASE_FIELD} border-[#dde3ea] py-2.5 pr-9 pl-10 hover:border-[#c2d4f8] focus:border-[#1a73e8] focus:ring-[#1a73e8]/15 ${inputClassName}`}
       />
       {value && onClear && (
         <button
@@ -145,17 +145,17 @@ export function Select({ id, label, error, children, className = '', selectClass
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-700">
           {label}
         </label>
       )}
       <div className="relative">
         <select
           id={id}
-          className={`${BASE_FIELD} appearance-none py-2 pr-9 pl-3 ${
+          className={`${BASE_FIELD} appearance-none py-2.5 pr-9 pl-3.5 ${
             error
               ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/15'
-              : 'border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/15'
+              : 'border-[#dde3ea] hover:border-[#c2d4f8] focus:border-[#1a73e8] focus:ring-[#1a73e8]/15'
           } ${selectClassName}`}
           {...props}
         >
@@ -163,7 +163,7 @@ export function Select({ id, label, error, children, className = '', selectClass
         </select>
         <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
       </div>
-      {error && <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>}
+      {error && <p className="mt-1.5 text-[13.5px] font-medium text-rose-600">{error}</p>}
     </div>
   )
 }

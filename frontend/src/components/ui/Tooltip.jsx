@@ -12,7 +12,7 @@ export function Tooltip({ content, children, position = 'right' }) {
       {children}
       <span
         role="tooltip"
-        className={`pointer-events-none absolute z-50 hidden rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow-md group-hover/tooltip:block group-focus-within/tooltip:block ${posCls}`}
+        className={`pointer-events-none absolute z-50 hidden rounded-md bg-slate-900 px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap text-white shadow-md group-hover/tooltip:block group-focus-within/tooltip:block ${posCls}`}
       >
         {content}
       </span>

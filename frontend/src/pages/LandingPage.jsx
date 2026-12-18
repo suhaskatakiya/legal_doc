@@ -95,30 +95,30 @@ export function LandingPage() {
   const { isAuthenticated } = useAuth()
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900">
+    <div className="min-h-screen bg-white text-[#1f1f1f]">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#eef2f6] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandMark size="md" />
             <div>
-              <span className="text-base font-bold tracking-tight text-slate-900">
+              <span className="text-[17px] font-bold tracking-tight text-[#1f1f1f]">
                 Legal Assistance AI
               </span>
-              <span className="ml-2 hidden rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
-                RAG Platform
+              <span className="ml-2 hidden rounded-full border border-[#d3e3fd] bg-[#e8f0fe] px-2.5 py-0.5 text-[12px] font-semibold text-[#0b57d0] sm:inline-block">
+                Gemini RAG
               </span>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-xs font-semibold text-slate-600 md:flex">
-            <a href="#features" className="transition hover:text-slate-900">
+          <nav className="hidden items-center gap-8 text-[15px] font-semibold text-[#444746] md:flex">
+            <a href="#features" className="transition hover:text-[#1f1f1f]">
               Capabilities
             </a>
-            <a href="#workflow" className="transition hover:text-slate-900">
+            <a href="#workflow" className="transition hover:text-[#1f1f1f]">
               How It Works
             </a>
-            <a href="#security" className="transition hover:text-slate-900">
+            <a href="#security" className="transition hover:text-[#1f1f1f]">
               Security
             </a>
           </nav>
@@ -127,7 +127,7 @@ export function LandingPage() {
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0b57d0] px-5 py-2.5 text-[14.5px] font-semibold text-white shadow-2xs transition hover:bg-[#0842a0]"
               >
                 <span>Open Dashboard</span>
                 <ArrowRight className="h-4 w-4" />
@@ -136,16 +136,16 @@ export function LandingPage() {
               <>
                 <Link
                   to="/login"
-                  className="rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:text-sm"
+                  className="rounded-full px-4 py-2.5 text-[14.5px] font-semibold text-[#444746] transition hover:bg-[#f0f4f9] hover:text-[#1f1f1f]"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0b57d0] px-5 py-2.5 text-[14.5px] font-semibold text-white shadow-2xs transition hover:bg-[#0842a0]"
                 >
                   <span>Get Started</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </>
             )}
@@ -154,19 +154,20 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
+      <section className="relative overflow-hidden border-b border-[#eef2f6] bg-white">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-22">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-xs font-semibold text-indigo-700">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#d3e3fd] bg-[#e8f0fe] px-4 py-1.5 text-[13.5px] font-semibold text-[#0b57d0]">
+              <ShieldCheck className="h-4 w-4" />
               <span>Evidence-Grounded Legal Intelligence</span>
             </div>
 
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.12]">
-              Understand, analyze, and compare legal contracts with verifiable AI
+            <h1 className="mt-5 text-[34px] font-bold tracking-tight text-[#1f1f1f] sm:text-[46px] lg:leading-[1.12]">
+              Understand, analyze, and compare{' '}
+              <span className="gemini-gradient-text">legal contracts with verifiable AI</span>
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#444746] sm:text-[18px]">
               Upload PDF, DOCX, and TXT agreements to ask multi-turn questions backed by page
               citations, extract structured clauses, screen risks, compare revisions side-by-side,
               and export audit-ready PDF reports.
@@ -175,91 +176,91 @@ export function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to={isAuthenticated ? '/dashboard' : '/register'}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0b57d0] px-7 py-3.5 text-[15.5px] font-semibold text-white shadow-xs transition hover:bg-[#0842a0]"
               >
                 <span>{isAuthenticated ? 'Go to Workspace' : 'Create Free Account'}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex items-center rounded-full border border-[#dde3ea] bg-[#f8fafd] px-7 py-3.5 text-[15.5px] font-semibold text-[#1f1f1f] transition hover:bg-[#f0f4f9]"
               >
                 Sign In to Existing Workspace
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[14px] font-medium text-slate-600">
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 PDF, DOCX & TXT Support
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 Validated Source Citations
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 Private Per-User Workspaces
               </span>
             </div>
           </div>
 
-          {/* Architectural Preview Card */}
+          {/* Architectural Preview Card — Gemini Light Material Surface */}
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0b1120] p-5 text-slate-100 shadow-[var(--shadow-elevated)]">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
+            <div className="overflow-hidden rounded-3xl border border-[#dde3ea] bg-[#f0f4f9] p-6 text-[#1f1f1f] shadow-[var(--shadow-elevated)]">
+              <div className="flex items-center justify-between border-b border-[#dde3ea] pb-3.5">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  <span className="text-[14px] font-semibold text-[#1f1f1f]">
                     Citation Verification Pipeline
                   </span>
                 </div>
-                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-indigo-300">
+                <span className="rounded-full bg-[#d3e3fd] px-3 py-0.5 font-mono text-[12.5px] font-semibold text-[#041e49]">
                   Hybrid + Rerank
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3 text-xs">
-                <div className="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5">
-                  <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+              <div className="mt-4 space-y-3 text-[14px]">
+                <div className="rounded-2xl bg-white p-4 shadow-2xs">
+                  <p className="text-[12.5px] font-semibold tracking-wide text-[#5f6368] uppercase">
                     Grounded Answer
                   </p>
-                  <p className="mt-1.5 leading-relaxed text-slate-200">
+                  <p className="mt-1.5 leading-relaxed text-[#1f1f1f]">
                     Either party may terminate without cause upon{' '}
-                    <span className="font-semibold text-white">30 days&apos; prior written notice</span>{' '}
+                    <span className="font-semibold text-[#0b57d0]">30 days&apos; prior written notice</span>{' '}
                     per Section 4.2{' '}
-                    <span className="rounded border border-indigo-500/40 bg-indigo-500/20 px-1 py-0.2 font-mono text-[10px] text-indigo-200">
+                    <span className="rounded-full border border-[#d3e3fd] bg-[#e8f0fe] px-2 py-0.5 font-mono text-[12px] font-semibold text-[#0b57d0]">
                       [C1]
                     </span>
                     .
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold text-emerald-400">
+                <div className="rounded-2xl bg-white/80 p-4 ring-1 ring-[#dde3ea]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[13px] font-semibold text-emerald-700">
                       [C1] Verified Excerpt
                     </span>
-                    <span className="text-[11px] text-slate-400">Page 2 • Termination</span>
+                    <span className="text-[13px] text-[#5f6368]">Page 2 • Termination</span>
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 italic">
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#444746] italic">
                     “Company or Executive may terminate this Agreement without Cause upon thirty (30)
                     days written notice…”
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
-                    <p className="text-sm font-bold text-white">Qdrant + BM25</p>
-                    <p className="text-[10px] text-slate-400">RRF Hybrid Fusion</p>
+                <div className="grid grid-cols-3 gap-2.5 pt-1 text-center">
+                  <div className="rounded-2xl bg-white p-3">
+                    <p className="text-[14px] font-bold text-[#1f1f1f]">Qdrant + BM25</p>
+                    <p className="mt-0.5 text-[12.5px] text-[#5f6368]">RRF Hybrid Fusion</p>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
-                    <p className="text-sm font-bold text-white">MiniLM</p>
-                    <p className="text-[10px] text-slate-400">Cross-Encoder</p>
+                  <div className="rounded-2xl bg-white p-3">
+                    <p className="text-[14px] font-bold text-[#1f1f1f]">MiniLM</p>
+                    <p className="mt-0.5 text-[12.5px] text-[#5f6368]">Cross-Encoder</p>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
-                    <p className="text-sm font-bold text-emerald-400">100%</p>
-                    <p className="text-[10px] text-slate-400">ID Validated</p>
+                  <div className="rounded-2xl bg-white p-3">
+                    <p className="text-[14px] font-bold text-emerald-700">100%</p>
+                    <p className="mt-0.5 text-[12.5px] text-[#5f6368]">ID Validated</p>
                   </div>
                 </div>
               </div>
@@ -271,13 +272,13 @@ export function LandingPage() {
       {/* Feature Grid */}
       <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+          <p className="text-[13.5px] font-semibold tracking-wider text-[#0b57d0] uppercase">
             Platform Capabilities
           </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h2 className="mt-2 text-[26px] font-bold tracking-tight text-[#1f1f1f] sm:text-[32px]">
             Purpose-built tools for contract review workflows
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <p className="mt-3 text-[16px] leading-relaxed text-[#5f6368]">
             Every workflow keeps verbatim source excerpts front and center so reviewers can verify
             claims directly against original agreements.
           </p>
@@ -287,26 +288,26 @@ export function LandingPage() {
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-[var(--shadow-card)] transition-all duration-150 hover:border-indigo-200 hover:shadow-sm"
+              className="rounded-3xl border border-[#e1e6ef] bg-[#f8fafd] p-6 transition-all duration-150 hover:border-[#c2d4f8] hover:bg-white hover:shadow-sm"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e8f0fe] text-[#0b57d0]">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
+              <h3 className="mt-4 text-[18px] font-semibold text-[#1f1f1f]">{title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#5f6368]">{description}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* How It Works */}
-      <section id="workflow" className="border-y border-slate-200/80 bg-white">
+      <section id="workflow" className="border-y border-[#eef2f6] bg-[#f8fafd]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+            <p className="text-[13.5px] font-semibold tracking-wider text-[#0b57d0] uppercase">
               RAG Architecture
             </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-2 text-[26px] font-bold tracking-tight text-[#1f1f1f] sm:text-[32px]">
               From raw agreement to cited PDF dossier in four stages
             </h2>
           </div>
@@ -315,16 +316,16 @@ export function LandingPage() {
             {WORKFLOW_STEPS.map(({ step, icon: Icon, title, text }) => (
               <div
                 key={step}
-                className="relative rounded-xl border border-slate-200 bg-slate-50/70 p-5"
+                className="relative rounded-3xl border border-[#e1e6ef] bg-white p-6"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-2xs ring-1 ring-slate-200">
-                    <Icon className="h-4 w-4" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f0f4f9] text-[#0b57d0]">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-400">{step}</span>
+                  <span className="font-mono text-[14px] font-bold text-[#5f6368]">{step}</span>
                 </div>
-                <h3 className="mt-4 text-sm font-semibold text-slate-900">{title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{text}</p>
+                <h3 className="mt-4 text-[18px] font-semibold text-[#1f1f1f]">{title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-[#5f6368]">{text}</p>
               </div>
             ))}
           </div>
@@ -333,24 +334,24 @@ export function LandingPage() {
 
       {/* Security & Trust */}
       <section id="security" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120] p-8 text-slate-100 sm:p-10">
+        <div className="overflow-hidden rounded-3xl border border-[#d3e3fd] bg-[#f0f4f9] p-8 text-[#1f1f1f] sm:p-10">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                <Lock className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-[13.5px] font-semibold text-emerald-800">
+                <Lock className="h-4 w-4" />
                 <span>Defense-in-Depth Safeguards</span>
               </div>
-              <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-4 text-[26px] font-bold tracking-tight text-[#1f1f1f] sm:text-[32px]">
                 Built for confidential contracts and verifiable evidence
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 text-[16px] leading-relaxed text-[#444746]">
                 Uploaded document contents are treated strictly as untrusted data throughout
                 retrieval, prompting, comparison, and report rendering.
               </p>
               <div className="mt-6">
                 <Link
                   to={isAuthenticated ? '/dashboard' : '/register'}
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0b57d0] px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-[#0842a0]"
                 >
                   <span>{isAuthenticated ? 'Open Workspace' : 'Start Free Review'}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -358,14 +359,14 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 lg:col-span-6">
+            <div className="grid gap-3.5 lg:col-span-6">
               {SECURITY_POINTS.map((point) => (
                 <div
                   key={point}
-                  className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+                  className="flex items-start gap-3 rounded-2xl border border-[#dde3ea] bg-white p-4"
                 >
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <p className="text-xs leading-relaxed text-slate-200">{point}</p>
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <p className="text-[14.5px] leading-relaxed text-[#1f1f1f]">{point}</p>
                 </div>
               ))}
             </div>
@@ -379,7 +380,7 @@ export function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-[14px] text-slate-500 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <BrandMark size="xs" />
             <span>Legal Assistance AI — Legal Document Analyzer</span>

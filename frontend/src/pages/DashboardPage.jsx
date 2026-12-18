@@ -128,10 +128,10 @@ export function DashboardPage() {
 
       {/* Live backend health bar */}
       {stats.health && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-xs shadow-[var(--shadow-card)]">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] px-5 py-3.5 text-[14.5px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-slate-600">
+            <span className="inline-flex items-center gap-2 font-medium text-slate-800">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               Backend <strong className="capitalize">{stats.health.status}</strong>
             </span>
             <span className="text-slate-300">•</span>
@@ -141,7 +141,7 @@ export function DashboardPage() {
             <span className="text-slate-300">•</span>
             <span>
               Model:{' '}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
+              <code className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[13.5px] text-slate-800">
                 {stats.health.gemini_model}
               </code>
             </span>
@@ -194,33 +194,33 @@ export function DashboardPage() {
 
       {/* Quick Launch Strip */}
       <Card>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-          <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <span className="text-[13.5px] font-semibold tracking-wide text-slate-500 uppercase">
             Quick Actions
           </span>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link to="/chat">
-              <Button variant="subtle" size="xs" icon={MessageSquareText}>
+              <Button variant="subtle" size="sm" icon={MessageSquareText}>
                 Ask AI Question
               </Button>
             </Link>
             <Link to="/analysis/clauses">
-              <Button variant="secondary" size="xs" icon={FileCheck2}>
+              <Button variant="secondary" size="sm" icon={FileCheck2}>
                 Extract Clauses
               </Button>
             </Link>
             <Link to="/analysis/risks">
-              <Button variant="secondary" size="xs" icon={ShieldAlert}>
+              <Button variant="secondary" size="sm" icon={ShieldAlert}>
                 Run Risk Screening
               </Button>
             </Link>
             <Link to="/comparisons">
-              <Button variant="secondary" size="xs" icon={GitCompare}>
+              <Button variant="secondary" size="sm" icon={GitCompare}>
                 Compare Two Contracts
               </Button>
             </Link>
             <Link to="/reports">
-              <Button variant="secondary" size="xs" icon={FileDown}>
+              <Button variant="secondary" size="sm" icon={FileDown}>
                 Generate PDF Report
               </Button>
             </Link>
@@ -236,14 +236,14 @@ export function DashboardPage() {
             title="Recent Documents"
             subtitle="Ready for Q&A, clause extraction, and risk screening"
             action={
-              <Link to="/documents" className="text-xs font-semibold text-indigo-600 hover:underline">
+              <Link to="/documents" className="text-[14px] font-semibold text-[#0b57d0] hover:underline">
                 View All
               </Link>
             }
           />
           <CardContent>
             {loading ? (
-              <p className="py-6 text-center text-xs text-slate-500">Loading documents…</p>
+              <p className="py-6 text-center text-[15px] text-slate-500">Loading documents…</p>
             ) : stats.documents.length === 0 ? (
               <EmptyState
                 icon={FileText}
@@ -251,7 +251,7 @@ export function DashboardPage() {
                 description="Upload a PDF, DOCX, or TXT contract to start indexing and analysis."
                 action={
                   <Link to="/upload">
-                    <Button variant="primary" size="xs" icon={UploadCloud}>
+                    <Button variant="primary" size="sm" icon={UploadCloud}>
                       Upload First Contract
                     </Button>
                   </Link>
@@ -260,32 +260,32 @@ export function DashboardPage() {
             ) : (
               <ul className="divide-y divide-slate-100">
                 {stats.documents.slice(0, 5).map((doc) => (
-                  <li key={doc.document_id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <li key={doc.document_id} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <FileTypeBadge fileType={doc.file_type} />
                         <Link
                           to={`/documents/${doc.document_id}`}
-                          className="truncate text-sm font-semibold text-slate-900 hover:text-indigo-600"
+                          className="truncate text-[15.5px] font-semibold text-[#1f1f1f] hover:text-[#0b57d0]"
                         >
                           {doc.filename}
                         </Link>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-[13.5px] text-[#5f6368]">
                         {doc.total_chunks} chunks •{' '}
                         {doc.has_reliable_pagination ? `${doc.total_pages} pages` : 'Paragraph-indexed'}
                       </p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-2">
                       <Link
                         to={`/analysis/risks?doc=${doc.document_id}`}
-                        className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="rounded-full border border-[#dde3ea] px-3.5 py-1.5 text-[13.5px] font-medium text-[#444746] hover:bg-[#f0f4f9]"
                       >
                         Risks
                       </Link>
                       <Link
                         to={`/chat?doc=${doc.document_id}`}
-                        className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                        className="rounded-full bg-[#e8f0fe] px-3.5 py-1.5 text-[13.5px] font-semibold text-[#0b57d0] hover:bg-[#d3e3fd]"
                       >
                         Chat
                       </Link>
@@ -303,14 +303,14 @@ export function DashboardPage() {
             title="Processing Jobs"
             subtitle="Document ingestion and vector indexing pipeline runs"
             action={
-              <Link to="/jobs" className="text-xs font-semibold text-indigo-600 hover:underline">
+              <Link to="/jobs" className="text-[14px] font-semibold text-[#0b57d0] hover:underline">
                 All Jobs
               </Link>
             }
           />
           <CardContent>
             {loading ? (
-              <p className="py-6 text-center text-xs text-slate-500">Loading jobs…</p>
+              <p className="py-6 text-center text-[15px] text-slate-500">Loading jobs…</p>
             ) : stats.jobs.length === 0 ? (
               <EmptyState
                 icon={Activity}
@@ -320,10 +320,10 @@ export function DashboardPage() {
             ) : (
               <ul className="divide-y divide-slate-100">
                 {stats.jobs.slice(0, 5).map((job) => (
-                  <li key={job.job_id} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <li key={job.job_id} className="flex min-w-0 items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900">{job.filename}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="truncate text-[15.5px] font-medium text-slate-900">{job.filename}</p>
+                      <p className="mt-0.5 text-[13.5px] text-slate-500">
                         Stage: <span className="capitalize">{job.stage}</span> ({job.progress_percent}%)
                       </p>
                     </div>
@@ -341,14 +341,14 @@ export function DashboardPage() {
             title="Recent Conversations"
             subtitle="Resume citation-backed contract Q&A threads"
             action={
-              <Link to="/chat" className="text-xs font-semibold text-indigo-600 hover:underline">
+              <Link to="/chat" className="text-[14px] font-semibold text-[#0b57d0] hover:underline">
                 Open Chat
               </Link>
             }
           />
           <CardContent>
             {loading ? (
-              <p className="py-6 text-center text-xs text-slate-500">Loading conversations…</p>
+              <p className="py-6 text-center text-[15px] text-slate-500">Loading conversations…</p>
             ) : stats.conversations.length === 0 ? (
               <EmptyState
                 icon={MessageSquareText}
@@ -356,7 +356,7 @@ export function DashboardPage() {
                 description="Ask questions across one or more uploaded agreements to create a thread."
                 action={
                   <Link to="/chat">
-                    <Button variant="secondary" size="xs" icon={MessageSquareText}>
+                    <Button variant="secondary" size="sm" icon={MessageSquareText}>
                       Start Chat
                     </Button>
                   </Link>
@@ -365,15 +365,15 @@ export function DashboardPage() {
             ) : (
               <ul className="divide-y divide-slate-100">
                 {stats.conversations.slice(0, 5).map((conv) => (
-                  <li key={conv.conversation_id} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <li key={conv.conversation_id} className="flex min-w-0 items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
                     <div className="min-w-0 flex-1">
                       <Link
                         to="/chat"
-                        className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600"
+                        className="block truncate text-[15.5px] font-medium text-[#1f1f1f] hover:text-[#0b57d0]"
                       >
                         {conv.title}
                       </Link>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-[13.5px] text-slate-500">
                         {conv.message_count} messages • Updated{' '}
                         {new Date(conv.updated_at).toLocaleDateString()}
                       </p>
@@ -392,11 +392,11 @@ export function DashboardPage() {
             title="Recent Comparisons & Reports"
             subtitle="Side-by-side contract diffs and exported PDFs"
             action={
-              <div className="flex items-center gap-3 text-xs font-semibold">
-                <Link to="/comparisons" className="text-indigo-600 hover:underline">
+              <div className="flex items-center gap-3 text-[14px] font-semibold">
+                <Link to="/comparisons" className="text-[#0b57d0] hover:underline">
                   Comparisons
                 </Link>
-                <Link to="/reports" className="text-indigo-600 hover:underline">
+                <Link to="/reports" className="text-[#0b57d0] hover:underline">
                   Reports
                 </Link>
               </div>
@@ -404,7 +404,7 @@ export function DashboardPage() {
           />
           <CardContent className="space-y-4">
             {loading ? (
-              <p className="py-6 text-center text-xs text-slate-500">Loading activity…</p>
+              <p className="py-6 text-center text-[15px] text-slate-500">Loading activity…</p>
             ) : stats.comparisons.length === 0 && stats.reports.length === 0 ? (
               <EmptyState
                 icon={FileDown}
@@ -417,13 +417,13 @@ export function DashboardPage() {
                   <Link
                     key={cmp.comparison_id}
                     to="/comparisons"
-                    className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-indigo-200 hover:bg-indigo-50/30"
+                    className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] px-4 py-3 transition hover:border-[#c2d4f8] hover:bg-[#e8f0fe]/40"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-slate-900">
+                      <p className="truncate text-[14.5px] font-semibold text-slate-900">
                         {cmp.document_a_filename} ↔ {cmp.document_b_filename}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 text-[13px] text-slate-500">
                         +{cmp.added_count} added • -{cmp.removed_count} removed • ~
                         {cmp.modified_count} modified
                       </p>
@@ -435,13 +435,13 @@ export function DashboardPage() {
                   <Link
                     key={rep.report_id}
                     to="/reports"
-                    className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-emerald-200 hover:bg-emerald-50/30"
+                    className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] px-4 py-3 transition hover:border-emerald-200 hover:bg-emerald-50/40"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-slate-900">
+                      <p className="truncate text-[14.5px] font-semibold text-slate-900">
                         {rep.report_filename}
                       </p>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      <p className="mt-0.5 truncate text-[13px] text-slate-500">
                         Source: {rep.filename} • {(rep.file_size_bytes / 1024).toFixed(1)} KB
                       </p>
                     </div>

@@ -54,45 +54,46 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#f8fafc] lg:grid-cols-12">
-      {/* Left dark navy panel */}
-      <aside className="hidden flex-col justify-between bg-[#0b1120] p-10 text-slate-100 lg:col-span-5 lg:flex">
+    <div className="grid min-h-screen bg-[#f8fafd] lg:grid-cols-12">
+      {/* Left Gemini studio panel */}
+      <aside className="hidden flex-col justify-between border-r border-[#e1e6ef] bg-[#f0f4f9] p-10 text-[#1f1f1f] lg:col-span-5 lg:flex">
         <Link to="/" className="flex items-center gap-2.5">
           <BrandMark size="md" />
-          <span className="text-base font-bold tracking-tight text-white">Legal Assistance AI</span>
+          <span className="text-[17px] font-bold tracking-tight text-[#1f1f1f]">Legal Assistance AI</span>
         </Link>
 
         <div className="max-w-md space-y-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-            <Lock className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-[13.5px] font-semibold text-emerald-800">
+            <Lock className="h-4 w-4" />
             <span>Isolated User Storage</span>
           </div>
-          <h2 className="text-3xl font-bold tracking-tight text-white">
-            Set up your evidence-backed legal review workspace.
+          <h2 className="text-[32px] leading-tight font-bold tracking-tight text-[#1f1f1f]">
+            Set up your evidence-backed{' '}
+            <span className="gemini-gradient-text">legal review workspace.</span>
           </h2>
-          <p className="text-sm leading-relaxed text-slate-300">
+          <p className="text-[15.5px] leading-relaxed text-[#444746]">
             Every account gets dedicated SQL metadata, vector isolation in Qdrant, and protected
             access to generated clauses, risks, comparisons, and PDF reports.
           </p>
         </div>
 
-        <p className="flex items-center gap-2 text-xs text-slate-400">
-          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+        <p className="flex items-center gap-2 text-[13.5px] text-[#5f6368]">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" />
           <span>API keys remain strictly server-side • Never exposed to clients</span>
         </p>
       </aside>
 
       {/* Right registration form */}
-      <div className="flex flex-col justify-center px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
+      <div className="flex flex-col justify-center bg-white px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
         <div className="mx-auto w-full max-w-md">
           <Link to="/" className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
             <BrandMark size="md" />
-            <span className="text-lg font-bold text-slate-900">Legal Assistance AI</span>
+            <span className="text-lg font-bold text-[#1f1f1f]">Legal Assistance AI</span>
           </Link>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">Create your account</h1>
-            <p className="mt-1 text-sm text-slate-600">
+          <div className="rounded-3xl border border-[#e1e6ef] bg-white p-8 shadow-[var(--shadow-card)] sm:p-9">
+            <h1 className="text-[28px] font-bold tracking-tight text-[#1f1f1f]">Create your account</h1>
+            <p className="mt-1.5 text-[15.5px] text-[#5f6368]">
               Start analyzing agreements with verifiable citations.
             </p>
 
@@ -135,7 +136,7 @@ export function RegisterPage() {
               />
 
               {/* Live password requirement hints */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-100 bg-slate-50/80 p-2.5 text-[11px]">
+              <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-100 bg-slate-50/80 p-3 text-[13px]">
                 {[
                   { ok: hasMinLen, label: '8+ characters' },
                   { ok: hasLetter, label: 'Includes a letter' },
@@ -178,9 +179,9 @@ export function RegisterPage() {
               </Button>
             </form>
 
-            <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+            <p className="mt-6 border-t border-slate-100 pt-5 text-center text-[15px] text-slate-600">
               Already registered?{' '}
-              <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              <Link to="/login" className="font-semibold text-[#0b57d0] hover:underline">
                 Sign in
               </Link>
             </p>

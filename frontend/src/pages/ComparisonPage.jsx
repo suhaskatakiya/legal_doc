@@ -207,18 +207,18 @@ export function ComparisonPage() {
                 <Skeleton className="h-14" />
               </div>
             ) : comparisons.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">No comparisons run yet.</p>
+              <p className="py-4 text-center text-[14.5px] text-slate-500">No comparisons run yet.</p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {comparisons.map((cmp) => {
                   const isActive = activeCmp?.comparison_id === cmp.comparison_id
                   return (
                     <li
                       key={cmp.comparison_id}
-                      className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-xs transition ${
+                      className={`flex items-center justify-between gap-2 rounded-2xl border p-3.5 text-[14.5px] transition ${
                         isActive
-                          ? 'border-indigo-300 bg-indigo-50/80'
-                          : 'border-slate-200 hover:bg-slate-50'
+                          ? 'border-[#c2d4f8] bg-[#d3e3fd]/65 text-[#041e49]'
+                          : 'border-[#e1e6ef] bg-[#f8fafd] hover:bg-[#f0f4f9]'
                       }`}
                     >
                       <button
@@ -229,7 +229,7 @@ export function ComparisonPage() {
                         <p className="truncate font-semibold text-slate-900">
                           {cmp.document_a_filename} ↔ {cmp.document_b_filename}
                         </p>
-                        <p className="mt-1 text-[11px] text-slate-500">
+                        <p className="mt-1 text-[13px] text-slate-500">
                           +{cmp.added_count} added • -{cmp.removed_count} removed • ~
                           {cmp.modified_count} modified
                         </p>
@@ -240,7 +240,7 @@ export function ComparisonPage() {
                         className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-rose-600"
                         aria-label="Delete comparison"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </li>
                   )
@@ -272,32 +272,32 @@ export function ComparisonPage() {
                   }
                 />
                 <CardContent className="space-y-4">
-                  <p className="text-sm leading-relaxed text-slate-700">{activeCmp.summary}</p>
+                  <p className="text-[15.5px] leading-relaxed text-slate-700">{activeCmp.summary}</p>
 
                   {(activeCmp.differences || []).length > 0 && (
                     <div className="overflow-x-auto rounded-xl border border-slate-200">
-                      <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                        <thead className="bg-slate-50/80 font-semibold text-slate-500 uppercase">
+                      <table className="min-w-full divide-y divide-slate-200 text-left text-[14.5px]">
+                        <thead className="bg-slate-50/80 text-[13px] font-semibold text-slate-500 uppercase">
                           <tr>
-                            <th className="px-3.5 py-2.5">Clause / Change</th>
-                            <th className="px-3.5 py-2.5">Status</th>
-                            <th className="px-3.5 py-2.5">Area</th>
-                            <th className="px-3.5 py-2.5">Evidence Refs</th>
+                            <th className="px-4 py-3">Clause / Change</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-4 py-3">Area</th>
+                            <th className="px-4 py-3">Evidence Refs</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {activeCmp.differences.map((d) => (
                             <tr key={d.diff_id}>
-                              <td className="px-3.5 py-2 font-medium text-slate-900">{d.title}</td>
-                              <td className="px-3.5 py-2">
+                              <td className="px-4 py-3 font-medium text-slate-900">{d.title}</td>
+                              <td className="px-4 py-3">
                                 <Badge tone={CHANGE_TONE[d.change_type] || 'neutral'} className="uppercase">
                                   {d.change_type}
                                 </Badge>
                               </td>
-                              <td className="px-3.5 py-2 text-slate-600 capitalize">
+                              <td className="px-4 py-3 text-slate-600 capitalize">
                                 {d.focus_area.replace(/_/g, ' ')}
                               </td>
-                              <td className="px-3.5 py-2 font-mono text-[11px] text-slate-500">
+                              <td className="px-4 py-3 font-mono text-[13px] text-slate-500">
                                 {d.contract_a_evidence?.page_locator || '—'} /{' '}
                                 {d.contract_b_evidence?.page_locator || '—'}
                               </td>
@@ -320,21 +320,21 @@ export function ComparisonPage() {
                       <Badge tone="neutral" className="capitalize">
                         {diff.focus_area.replace(/_/g, ' ')}
                       </Badge>
-                      <h3 className="text-sm font-bold text-slate-900">{diff.title}</h3>
+                      <h3 className="text-[18px] font-bold text-slate-900">{diff.title}</h3>
                     </div>
 
-                    <div className="space-y-2.5 text-sm">
-                      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                        <p className="text-slate-800">
-                          <strong className="font-semibold text-slate-900">
+                    <div className="space-y-3 text-[15.5px] leading-relaxed">
+                      <div className="rounded-2xl border border-[#e1e6ef] bg-[#f8fafd] p-4">
+                        <p className="text-[#1f1f1f]">
+                          <strong className="font-semibold text-[#1f1f1f]">
                             Observed Difference:
                           </strong>{' '}
                           {diff.observed_difference}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3.5">
-                        <p className="text-indigo-950">
-                          <strong className="font-semibold text-indigo-900">
+                      <div className="rounded-2xl border border-[#d3e3fd] bg-[#e8f0fe]/60 p-4">
+                        <p className="text-[#041e49]">
+                          <strong className="font-semibold text-[#0b57d0]">
                             AI Interpretation (Not Legal Advice):
                           </strong>{' '}
                           {diff.ai_interpretation}
@@ -342,8 +342,8 @@ export function ComparisonPage() {
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 text-[14.5px]">
                         <p className="mb-1.5 font-semibold text-slate-800">
                           Contract A Evidence{' '}
                           <span className="font-normal text-slate-500">
@@ -358,7 +358,7 @@ export function ComparisonPage() {
                             'No matching clause excerpt in Contract A.'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 text-[14.5px]">
                         <p className="mb-1.5 font-semibold text-slate-800">
                           Contract B Evidence{' '}
                           <span className="font-normal text-slate-500">

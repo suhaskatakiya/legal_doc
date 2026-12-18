@@ -166,15 +166,15 @@ export function DocumentLibraryPage() {
             />
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+          <div className="flex items-center gap-1 rounded-full border border-[#e1e6ef] bg-[#f0f4f9] p-1">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               aria-label="Table view"
-              className={`rounded-md p-1.5 transition ${
+              className={`rounded-full p-2 transition ${
                 viewMode === 'table'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white text-[#0b57d0] shadow-2xs'
+                  : 'text-[#5f6368] hover:text-[#1f1f1f]'
               }`}
             >
               <List className="h-4 w-4" />
@@ -183,10 +183,10 @@ export function DocumentLibraryPage() {
               type="button"
               onClick={() => setViewMode('cards')}
               aria-label="Card view"
-              className={`rounded-md p-1.5 transition ${
+              className={`rounded-full p-2 transition ${
                 viewMode === 'cards'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white text-[#0b57d0] shadow-2xs'
+                  : 'text-[#5f6368] hover:text-[#1f1f1f]'
               }`}
             >
               <LayoutGrid className="h-4 w-4" />
@@ -227,12 +227,12 @@ export function DocumentLibraryPage() {
                 </div>
                 <Link
                   to={`/documents/${doc.document_id}`}
-                  className="mt-3 block truncate text-sm font-semibold text-slate-900 hover:text-indigo-600"
+                  className="mt-3 block truncate text-[17px] font-semibold text-slate-900 hover:text-indigo-600"
                 >
                   {doc.filename}
                 </Link>
-                <p className="mt-1 font-mono text-[11px] text-slate-400">{doc.document_id}</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
+                <p className="mt-1 font-mono text-[13px] text-slate-500">{doc.document_id}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-[14px] text-slate-600">
                   <span>{doc.total_chunks} chunks</span>
                   <span>•</span>
                   <span>
@@ -243,35 +243,35 @@ export function DocumentLibraryPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5">
                 <Link
                   to={`/documents/${doc.document_id}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#dde3ea] px-3.5 py-1.5 text-[13.5px] font-medium text-[#444746] hover:bg-[#f0f4f9]"
                 >
-                  <Eye className="h-3.5 w-3.5" />
+                  <Eye className="h-4 w-4" />
                   <span>View</span>
                 </Link>
                 <Link
                   to={`/chat?doc=${doc.document_id}`}
-                  className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f0fe] px-3.5 py-1.5 text-[13.5px] font-semibold text-[#0b57d0] hover:bg-[#d3e3fd]"
                 >
-                  <MessageSquareText className="h-3.5 w-3.5" />
+                  <MessageSquareText className="h-4 w-4" />
                   <span>Chat</span>
                 </Link>
                 <button
                   type="button"
                   onClick={() => handleDownload(doc)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#dde3ea] px-2.5 py-1.5 text-[13.5px] font-medium text-[#444746] hover:bg-[#f0f4f9]"
                   aria-label={`Download ${doc.filename}`}
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmDoc(doc)}
-                  className="ml-auto inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-1.5 text-[13.5px] font-medium text-rose-700 hover:bg-rose-100"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                   <span>Delete</span>
                 </button>
               </div>
@@ -281,38 +281,38 @@ export function DocumentLibraryPage() {
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-[15px]">
+              <thead className="bg-slate-50/80 text-[13px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-3">Document</th>
-                  <th className="px-4 py-3">Format &amp; Status</th>
-                  <th className="px-4 py-3">Coverage</th>
-                  <th className="px-4 py-3">Uploaded</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">Document</th>
+                  <th className="px-4 py-3.5">Format &amp; Status</th>
+                  <th className="px-4 py-3.5">Coverage</th>
+                  <th className="px-4 py-3.5">Uploaded</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((doc) => (
                   <tr key={doc.document_id} className="transition-colors hover:bg-slate-50/70">
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-4">
                       <Link
                         to={`/documents/${doc.document_id}`}
-                        className="font-semibold text-slate-900 hover:text-indigo-600"
+                        className="text-[15.5px] font-semibold text-slate-900 hover:text-indigo-600"
                       >
                         {doc.filename}
                       </Link>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        <code className="font-mono text-[11px]">{doc.document_id}</code> •{' '}
+                      <p className="mt-1 text-[13px] text-slate-500">
+                        <code className="font-mono text-[13px]">{doc.document_id}</code> •{' '}
                         {(doc.file_size_bytes / 1024).toFixed(1)} KB
                       </p>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                    <td className="px-4 py-4">
+                      <div className="flex flex-wrap items-center gap-2">
                         <FileTypeBadge fileType={doc.file_type} />
                         <StatusBadge status={doc.indexing_status || 'indexed'} />
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="px-4 py-4 text-[14px] text-slate-600">
                       <p className="font-medium text-slate-800">{doc.total_chunks} chunks</p>
                       <p className="text-slate-500">
                         {doc.has_reliable_pagination
@@ -320,53 +320,53 @@ export function DocumentLibraryPage() {
                           : 'Paragraph locators'}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-500">
+                    <td className="px-4 py-4 text-[14px] text-slate-500">
                       {new Date(doc.created_at).toLocaleString()}
                     </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex flex-wrap justify-end gap-1.5">
+                    <td className="px-5 py-4">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <Link
                           to={`/documents/${doc.document_id}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#dde3ea] bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-[#444746] hover:bg-[#f0f4f9]"
                         >
-                          <Eye className="h-3.5 w-3.5" />
+                          <Eye className="h-4 w-4" />
                           <span>View</span>
                         </Link>
                         <Link
                           to={`/chat?doc=${doc.document_id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f0fe] px-3.5 py-1.5 text-[13.5px] font-semibold text-[#0b57d0] hover:bg-[#d3e3fd]"
                         >
-                          <MessageSquareText className="h-3.5 w-3.5" />
+                          <MessageSquareText className="h-4 w-4" />
                           <span>Chat</span>
                         </Link>
                         <Link
                           to={`/analysis/clauses?doc=${doc.document_id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700 hover:bg-sky-100"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3.5 py-1.5 text-[13.5px] font-medium text-sky-700 hover:bg-sky-100"
                         >
-                          <FileCheck2 className="h-3.5 w-3.5" />
+                          <FileCheck2 className="h-4 w-4" />
                           <span>Clauses</span>
                         </Link>
                         <Link
                           to={`/analysis/risks?doc=${doc.document_id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1.5 text-[13.5px] font-medium text-amber-800 hover:bg-amber-100"
                         >
-                          <ShieldAlert className="h-3.5 w-3.5" />
+                          <ShieldAlert className="h-4 w-4" />
                           <span>Risks</span>
                         </Link>
                         <button
                           type="button"
                           onClick={() => handleDownload(doc)}
                           aria-label={`Download ${doc.filename}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#dde3ea] bg-white px-2.5 py-1.5 text-[13.5px] font-medium text-[#444746] hover:bg-[#f0f4f9]"
                         >
-                          <Download className="h-3.5 w-3.5" />
+                          <Download className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDoc(doc)}
-                          className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-1.5 text-[13.5px] font-medium text-rose-700 hover:bg-rose-100"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                           <span>Delete</span>
                         </button>
                       </div>

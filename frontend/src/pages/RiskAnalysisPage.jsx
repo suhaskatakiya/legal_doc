@@ -184,7 +184,7 @@ export function RiskAnalysisPage() {
                 loading={running}
                 onClick={() => handleRunRisk(false)}
               >
-                Run Risk Screening
+                Start Risk Screening
               </Button>
             )
           }
@@ -218,15 +218,15 @@ export function RiskAnalysisPage() {
                 onClick={() =>
                   setSeverityFilter(severityFilter === item.key ? 'all' : item.key)
                 }
-                className={`rounded-xl border p-5 text-left transition ${item.cls} ${
-                  severityFilter === item.key ? 'ring-2 ring-indigo-500 ring-offset-1' : ''
+                className={`rounded-2xl border p-5 text-left transition ${item.cls} ${
+                  severityFilter === item.key ? 'ring-2 ring-[#0b57d0] ring-offset-1' : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-3xl font-bold tabular-nums">{item.count}</p>
+                  <p className="text-[32px] font-bold tabular-nums">{item.count}</p>
                   <RiskBadge severity={item.key} />
                 </div>
-                <p className="mt-2 text-xs font-semibold">{item.label}</p>
+                <p className="mt-2.5 text-[15px] font-semibold">{item.label}</p>
               </button>
             ))}
           </div>
@@ -241,7 +241,7 @@ export function RiskAnalysisPage() {
                     <button
                       type="button"
                       onClick={() => setSeverityFilter('all')}
-                      className="text-xs font-semibold text-indigo-600 hover:underline"
+                      className="text-[14px] font-semibold text-[#0b57d0] hover:underline"
                     >
                       Show all ({findings.length})
                     </button>
@@ -249,26 +249,26 @@ export function RiskAnalysisPage() {
                   {selectedDocId && (
                     <Link
                       to={`/documents/${selectedDocId}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b57d0] hover:underline"
                     >
                       <span>View Source Document</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
                   )}
                 </div>
               }
             />
             <CardContent className="space-y-4">
-              <p className="text-sm leading-relaxed text-slate-700">
+              <p className="text-[15.5px] leading-relaxed text-slate-700">
                 {riskResult.overall_screening_note}
               </p>
 
               {riskResult.potentially_missing_clauses?.length > 0 && (
-                <div className="border-t border-slate-100 pt-3.5">
-                  <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                <div className="border-t border-slate-100 pt-4">
+                  <p className="text-[13px] font-semibold tracking-wider text-slate-500 uppercase">
                     Potentially Missing Clauses (Not Observed in Indexed Text)
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {riskResult.potentially_missing_clauses.map((c) => (
                       <Badge key={c} tone="amber" className="capitalize">
                         {c.replace(/_/g, ' ')}
@@ -295,7 +295,7 @@ export function RiskAnalysisPage() {
                       </Badge>
                     </div>
                     {finding.page_locator && (
-                      <span className="text-xs font-medium text-slate-500">
+                      <span className="text-[14px] font-medium text-slate-500">
                         {finding.page_locator}
                         {finding.section_heading ? ` • ${finding.section_heading}` : ''}
                       </span>
@@ -303,35 +303,35 @@ export function RiskAnalysisPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900">{finding.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                    <h3 className="text-[19px] font-semibold text-slate-900">{finding.title}</h3>
+                    <p className="mt-2 text-[15.5px] leading-relaxed text-slate-700">
                       {finding.explanation}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-700">
-                    <p className="mb-1 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-[15px] text-slate-700">
+                    <p className="mb-1.5 text-[13px] font-semibold tracking-wider text-slate-500 uppercase">
                       Supporting Evidence {finding.source_id ? `[${finding.source_id}]` : ''}
                     </p>
                     <p className="leading-relaxed italic">“{finding.supporting_text}”</p>
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 text-xs">
-                      <p className="mb-1.5 flex items-center gap-1.5 font-semibold text-amber-900">
-                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-4 text-[14.5px]">
+                      <p className="mb-2 flex items-center gap-1.5 font-semibold text-amber-900">
+                        <AlertTriangle className="h-4 w-4 text-amber-600" />
                         <span>Reason for Human Review</span>
                       </p>
                       <p className="leading-relaxed text-amber-950">
                         {finding.reason_for_human_review}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 text-xs">
-                      <p className="mb-1.5 flex items-center gap-1.5 font-semibold text-indigo-900">
-                        <HelpCircle className="h-3.5 w-3.5 text-indigo-600" />
+                    <div className="rounded-2xl border border-[#d3e3fd] bg-[#e8f0fe]/50 p-4 text-[14.5px]">
+                      <p className="mb-2 flex items-center gap-1.5 font-semibold text-[#041e49]">
+                        <HelpCircle className="h-4 w-4 text-[#0b57d0]" />
                         <span>Questions to Discuss with a Lawyer</span>
                       </p>
-                      <ul className="list-disc space-y-1 pl-4 leading-relaxed text-indigo-950">
+                      <ul className="list-disc space-y-1.5 pl-4 leading-relaxed text-[#041e49]">
                         {finding.questions_for_lawyer.map((q, idx) => (
                           <li key={idx}>{q}</li>
                         ))}
